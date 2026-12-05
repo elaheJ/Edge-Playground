@@ -1,0 +1,1278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge Playground</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1b2330;--mute:#5a6675;--line:#dde2ea;--accent:#0b6e99;--ok:#2e7d32;--bad:#c62828;--warn:#b26a00}
+*{box-sizing:border-box}
+body{margin:0;font:15.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#13212e;color:#fff;padding:14px 20px 0}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;max-width:1120px;margin:0 auto}
+header h1{margin:0;font-size:20px;font-weight:650}
+header p{margin:2px 0 10px;color:#b9c6d3;font-size:13.5px}
+.scen{font-size:13px;color:#b9c6d3}
+.scen select{margin-left:6px}
+nav{display:flex;gap:2px;flex-wrap:wrap;max-width:1120px;margin:0 auto}
+nav button{border:0;background:transparent;color:#b9c6d3;padding:9px 13px;font:inherit;font-size:14.5px;cursor:pointer;border-radius:8px 8px 0 0}
+nav button.on{background:var(--bg);color:var(--ink);font-weight:600}
+main{max-width:1120px;margin:0 auto;padding:18px 16px 40px}
+h2{font-size:19px;margin:0 0 2px}
+h3{font-size:13px;margin:0 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.lead{margin:0 0 14px;color:var(--mute);max-width:860px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:860px){.grid2,.grid4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.grid2>.card,.grid4>.card{margin-bottom:0;min-width:0}
+.grid2,.grid4{margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+button.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.btn:active{transform:translateY(1px)}
+button.link{border:0;background:none;color:var(--accent);font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+select,input[type=number]{font:inherit;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input[type=number]{width:92px}
+input[type=range]{width:100%}
+textarea{width:100%;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical;background:#fbfcfd;tab-size:2;color:var(--ink)}
+#code{height:300px}
+#code[readonly]{background:#f1f4f7}
+textarea.plain{font:inherit;height:90px;background:#fff}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef1f5;padding:1px 4px;border-radius:4px}
+.ctl{margin-bottom:10px}
+.ctl label{display:flex;justify-content:space-between;font-size:14px}
+.ctl label b{font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fbfcfd}
+.stat span{display:block;font-size:12.5px;color:var(--mute)}
+.stat b{font-size:17px;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+canvas{width:100%;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:6px 0 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.term{border-bottom:1px dotted var(--mute);cursor:help}
+/* predict, quiz, maths */
+.predict{border-left:4px solid var(--accent)}
+.quiz{border-left:4px solid #7b61a8}
+.opts{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.opt{text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default;color:var(--mute)}
+.opt.right{border-color:var(--ok);background:#e9f6ea;color:var(--ink)}
+.opt.wrong{border-color:var(--bad);background:#fdecec;color:var(--ink)}
+.fb{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:#f1f4f7;font-size:14.5px}
+.locked{filter:blur(4px);opacity:.55;pointer-events:none;user-select:none}
+details.card>summary{cursor:pointer;font-weight:600}
+details.card[open]>summary{margin-bottom:8px}
+.eq{font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f6f8fa;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;overflow-x:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:#f6f8fa;font-weight:600}
+table.cm td,table.cm th{text-align:center}
+table.cm td.d{background:#e9f6ea;font-weight:600}
+table.cm td.e{background:#fdecec}
+.rule{line-height:2.3}
+.rule input[type=number]{width:70px}
+/* board */
+.board{background:#0f5132;border-radius:10px;padding:14px;color:#e8f3ec;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.part{background:rgba(255,255,255,.08);border-radius:8px;padding:10px;font-size:13.5px}
+.part small{display:block;color:#b7d3c3;margin-bottom:6px}
+.led{width:30px;height:30px;border-radius:50%;background:#4a1010;border:2px solid rgba(255,255,255,.35);display:inline-block;vertical-align:middle;margin-right:8px}
+.led.on{background:#ff3b30;box-shadow:0 0 16px 4px rgba(255,59,48,.75)}
+#pwmLed{background:#3d3a10}
+.pushbtn{width:54px;height:54px;border-radius:50%;border:4px solid #c9d2cd;background:#222;color:#fff;font-size:11px;cursor:pointer;user-select:none;touch-action:none}
+.pushbtn.down{background:#666;transform:scale(.94)}
+#serial{background:#0c1118;color:#b5f0c0;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;height:110px;overflow:auto;border-radius:8px;padding:8px;margin:10px 0 0;white-space:pre-wrap}
+.pill{font-size:12px;padding:2px 8px;border-radius:99px;background:#e6eaf0;color:var(--mute)}
+.pill.run{background:#dff3e2;color:var(--ok)}
+.bar{display:flex;height:26px;border-radius:7px;overflow:hidden;border:1px solid var(--line);margin-top:10px}
+.bar div{height:100%;min-width:0;transition:width .15s}
+.fields{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;font-size:14.5px}
+#cm{max-width:100%;overflow-x:auto}
+@media(max-width:600px){
+  .fields{grid-template-columns:minmax(0,1fr);gap:4px}
+  .fields select,.ctl select{max-width:100%;min-width:0}
+  .fields input,.fields select{margin-bottom:8px}
+  .ctl label{gap:6px;flex-wrap:wrap}
+  .ctl input[type=range]{margin-inline:0}
+}
+.step{cursor:pointer;color:var(--ink);font:inherit;text-align:left}
+.step:hover,.step:focus-visible{border-color:var(--accent)}
+.shipping-step,.shipping .general-step{display:none}
+.shipping .shipping-step{display:inline}
+.step b{display:block;font-size:16px;margin-bottom:2px}
+footer{max-width:1120px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:12.5px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Edge Playground</h1><p>How small smart devices sense, decide and save energy. No engineering background needed.</p></div>
+    <label class="scen">My field <select id="scenSel" aria-label="Choose your field"></select></label>
+  </div>
+  <nav id="tabs">
+    <button data-tab="start" class="on">Start</button>
+    <button data-tab="sense">1 · Sense</button>
+    <button data-tab="react">2 · React</button>
+    <button data-tab="learn">3 · Learn</button>
+    <button data-tab="last">4 · Last</button>
+    <button data-tab="brief">5 · Design brief</button>
+    <button data-tab="ref">Glossary and evidence</button>
+  </nav>
+</header>
+
+<main>
+<!-- ================= START ================= -->
+<section id="lab-start">
+  <h2>Your mission</h2>
+  <p class="lead" id="scStory"></p>
+  <div class="grid2">
+    <div class="card">
+      <h3>What is an edge device?</h3>
+      <p style="margin-top:0">An edge device is a small computer that sits where things happen: on a wrist, on an animal, in a parcel, on a wall. It measures the world with <span class="term" data-t="sensor">sensors</span>, makes simple decisions by itself, and often has to run for months or years on a small battery. It has far less memory and power than a phone, so every design choice is a trade-off.</p>
+      <p style="margin-bottom:0">You do not need to build one to make good decisions about one. This playground lets you make those decisions and see the consequences in numbers.</p>
+    </div>
+    <div class="card">
+      <h3>What your design must achieve</h3>
+      <ul id="scTargets" style="margin:0 0 0 18px;padding:0"></ul>
+      <p class="hint">You will check your design against these in step 5.</p>
+    </div>
+  </div>
+  <div class="grid4">
+    <button class="card step" data-go="sense"><b>1 · Sense</b><span class="general-step">How often and how finely should the device measure?</span><span class="shipping-step">Choose how often to sample the box’s motion and how many bits each reading uses.</span></button>
+    <button class="card step" data-go="react"><b>2 · React</b><span class="general-step">Give the device a rule to follow, and see what the rule costs.</span><span class="shipping-step">Set a temperature warning and see which warm spells it catches on the test route.</span></button>
+    <button class="card step" data-go="learn"><b>3 · Learn</b><span class="general-step">When a simple rule is not enough: teach it from examples.</span><span class="shipping-step">Use those motion readings to tell a smooth ride from heavy bumps and vibration.</span></button>
+    <button class="card step" data-go="last"><b>4 · Last</b><span class="general-step">Make the battery last. Decide what is sent and what stays on the device.</span><span class="shipping-step">Choose what to send over Wi-Fi and check whether the batteries last the voyage.</span></button>
+  </div>
+  <div class="card">
+    <h3>How each step works</h3>
+    <ol style="margin:0 0 0 18px;padding:0">
+      <li><b>Predict.</b> You commit to a guess before you see the answer. Being surprised is part of learning.</li>
+      <li><b>Explore.</b> You move the controls and watch what changes.</li>
+      <li><b>Check the maths.</b> Every number on screen comes from a short formula you can open and read.</li>
+      <li><b>Check yourself.</b> Two short questions with explanations.</li>
+    </ol>
+    <p class="hint">Words with a dotted underline are explained when you hover over them, and in the glossary.</p>
+  </div>
+</section>
+
+<!-- ================= 1 SENSE ================= -->
+<section id="lab-sense" hidden>
+  <h2>1 · Sense</h2>
+  <p class="lead">A device does not see the real world. It sees a list of numbers taken at fixed moments. Two choices decide how good that list is: how often it measures (<span class="term" data-t="samplerate">sample rate</span>) and how finely it measures (<span class="term" data-t="bit">bits</span>).</p>
+  <div class="card predict" id="pred-sense"></div>
+  <div id="body-sense" class="locked">
+  <div class="grid2">
+    <div class="card">
+      <div class="row" id="presets"></div>
+      <div class="ctl"><label>The real signal repeats <b id="sfTxt"></b></label><input type="range" id="sf" min="1" max="20" step="0.5" value="3" aria-label="Signal frequency"></div>
+      <div class="ctl"><label>The device measures <b id="fsTxt"></b></label><input type="range" id="fs" min="2" max="100" step="1" value="40" aria-label="Sample rate"></div>
+      <div class="ctl"><label>Fineness of each measurement <b id="bitsTxt"></b></label><input type="range" id="bits" min="1" max="12" step="1" value="4" aria-label="Bits"></div>
+      <div class="stats">
+        <div class="stat"><span>Is it measuring often enough?</span><b id="nyq"></b></div>
+        <div class="stat"><span>What the device believes it sees</span><b id="seen"></b></div>
+        <div class="stat"><span>Smallest change it can tell apart</span><b id="step"></b></div>
+        <div class="stat"><span>Typical rounding error</span><b id="qerr"></b></div>
+        <div class="stat"><span>Data per day if sensing continuously</span><b id="drate"></b></div>
+      </div>
+      <p class="hint" id="captureNote" hidden></p>
+    </div>
+    <div class="card">
+      <canvas id="sigPlot" style="height:300px"></canvas>
+      <div class="legend">
+        <span><i style="background:#9aa6b4"></i>the real signal</span>
+        <span><i style="background:#f58518"></i>the moments it measures</span>
+        <span><i style="background:#0b6e99"></i>what the device stores</span>
+        <span><i style="background:#c62828"></i>the false signal it believes in (only when it measures too rarely)</span>
+      </div>
+    </div>
+  </div>
+  </div>
+  <details class="card"><summary>Show the maths</summary><div id="math-sense"></div></details>
+  <details class="card"><summary>What this simulation leaves out</summary>
+    <ul style="margin:0 0 0 18px;padding:0">
+      <li>Real signals are mixtures of many speeds, not one clean wave. The rule then applies to the fastest part you care about.</li>
+      <li>Real sensors add random noise and drift slowly over time.</li>
+      <li>Real devices usually place a filter before the measurement to remove speeds that are too fast to capture.</li>
+    </ul></details>
+  <div class="card quiz" id="quiz-sense"></div>
+</section>
+
+<!-- ================= 2 REACT ================= -->
+<section id="lab-react" hidden>
+  <h2>2 · React</h2>
+  <p class="lead">The brain of the device is a <span class="term" data-t="mcu">microcontroller</span>. It follows a program: read a sensor, decide, act, wait, repeat. Build a rule in plain words, see the program it becomes, and watch what it costs the battery.</p>
+  <div class="card predict" id="pred-react"></div>
+  <div id="body-react" class="locked">
+  <div class="grid2">
+    <div class="card">
+      <div class="row">
+        <label><input type="radio" name="mode" id="modeRule" checked> Build a rule</label>
+        <label><input type="radio" name="mode" id="modeCode"> Edit the code</label>
+        <label id="exWrap" hidden>Example <select id="exSel"></select></label>
+      </div>
+      <div id="ruleBox" class="rule">
+        Every <input type="number" id="rEvery" min="0.2" step="any" value="2" aria-label="Seconds between checks"> seconds, read the
+        <select id="rSensor" aria-label="Sensor"><option value="temp">temperature (°C)</option><option value="knob">knob (0 to 100 %)</option></select>.
+        If it is <select id="rCmp" aria-label="Comparison"><option value=">">above</option><option value="<">below</option></select>
+        <input type="number" id="rLimit" step="any" value="30" aria-label="Limit">, turn the warning light on; otherwise turn it off.
+        While waiting, the processor <select id="rWait" aria-label="Waiting mode"><option value="sleep">sleeps</option><option value="delay">stays awake</option></select>.
+        <label><input type="checkbox" id="rPrint" checked> Print each reading</label>
+        <p class="hint" id="ruleNote" style="line-height:1.4"></p>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn primary" id="runBtn">Run</button>
+        <button class="btn" id="stopBtn">Stop</button>
+        <span class="pill" id="runState">stopped</span>
+      </div>
+      <textarea id="code" spellcheck="false" readonly aria-label="Program code"></textarea>
+      <p class="hint" id="codeHint">This is the program your rule turns into. Read it, find where your numbers went, then switch to "Edit the code" to change it yourself.</p>
+    </div>
+    <div class="card">
+      <div class="board">
+        <div class="part"><small>Warning light · pin 13</small><span class="led" id="led"></span><span id="ledTxt">off</span></div>
+        <div class="part"><small>Dimmable light · pin 9</small><span class="led" id="pwmLed"></span><span id="pwmTxt">0</span></div>
+        <div class="part"><small>Push button · pin 2 (hold to press)</small><button class="pushbtn" id="pushBtn" aria-label="Push button">PUSH</button></div>
+        <div class="part"><small>Knob · reads <b id="potTxt">512</b> of 1023</small><input type="range" id="pot" min="0" max="1023" value="512" aria-label="Knob"></div>
+        <div class="part" style="grid-column:1/-1"><small>Temperature sensor · it is <b id="tempTxt">22</b> °C</small><input type="range" id="temp" min="-10" max="50" value="22" aria-label="Temperature"></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Processor is</span><b id="cpuState">—</b></div>
+        <div class="stat"><span>Average <span class="term" data-t="current">current</span></span><b id="iAvg">—</b></div>
+        <div class="stat"><span>A coin cell would last</span><b id="life1">—</b></div>
+      </div>
+      <p class="hint" id="shippingBench" hidden>The bench board uses a coin cell and a light to demonstrate the rule. Step 4 estimates the shipping tracker’s battery life with its two AAA cells and Wi-Fi radio.</p>
+      <pre id="serial" aria-label="Messages printed by the device"></pre>
+    </div>
+  </div>
+  <div class="card" id="shippingRoute" hidden>
+    <h3>Test the rule on Route A</h3>
+    <p>The tracker must flag each excursion above 8 °C within 5 minutes. A warning at an in-range reading counts as a false alarm. Each check uses the same interval as the battery calculation in step 4.</p>
+    <p id="routeFeedback" class="fb" aria-live="polite"></p>
+    <details><summary>Inspect the temperature record</summary>
+      <p>The first reading is at 0 seconds. Each temperature holds until the next interval. The test feeds the readings to the rule builder using the board’s sensor resolution. The knob stays halfway throughout.</p>
+      <div id="routeTable"></div>
+    </details>
+  </div>
+  </div>
+  <details class="card"><summary>Show the maths</summary><div id="math-react">
+    <div class="eq">average current = (charge used) ÷ (time)
+battery life    = battery capacity ÷ average current = 225 mAh ÷ average current</div>
+    <p>In this simulation the processor draws 5 mA while awake and 0.005 mA while asleep. Each light adds 8 mA at full brightness. Taking a reading keeps the processor awake for about 20 ms.</p>
+    <div class="eq" id="math-react-live">Run a program to see live numbers.</div>
+  </div></details>
+  <details class="card"><summary>What this simulation leaves out</summary>
+    <ul style="margin:0 0 0 18px;padding:0">
+      <li>The code here is JavaScript written in the style used on real boards. Real boards are usually programmed in C, C++ or MicroPython.</li>
+      <li>The current values are round teaching numbers, not taken from a datasheet. Real parts differ.</li>
+      <li>Waking up from sleep takes a little time and energy on a real chip. Here it is free.</li>
+    </ul></details>
+  <div class="card quiz" id="quiz-react"></div>
+</section>
+
+<!-- ================= 3 LEARN ================= -->
+<section id="lab-learn" hidden>
+  <h2>3 · Learn</h2>
+  <p class="lead">Some things cannot be captured by one rule with one limit. Instead, you give the device labelled examples and let it find the pattern. The result is a <span class="term" data-t="model">model</span>: a short list of numbers. On a tiny device, the list must be very short.</p>
+  <div class="card predict" id="pred-learn"></div>
+  <div id="body-learn" class="locked">
+  <div class="grid2">
+    <div class="card">
+      <h3>1. The examples (simulated motion sensor, 2 seconds each)</h3>
+      <p class="hint" id="trainingCapture" hidden></p>
+      <canvas id="waves" style="height:120px"></canvas>
+      <div class="ctl" style="margin-top:10px"><label>How noisy the sensor is <b id="noiseTxt"></b></label><input type="range" id="noise" min="0.02" max="0.8" step="0.02" value="0.15" aria-label="Sensor noise"></div>
+      <div class="ctl"><label>Labelled examples collected per state <b id="ntrTxt"></b></label><input type="range" id="ntr" min="3" max="100" step="1" value="60" aria-label="Training examples"></div>
+      <h3 style="margin-top:14px">2. The model</h3>
+      <div class="ctl"><label>Model capacity (hidden units) <b id="hidTxt"></b></label><input type="range" id="hid" min="1" max="16" step="1" value="6" aria-label="Hidden units"></div>
+      <div class="ctl"><label>How each number is stored
+        <select id="qbits" aria-label="Number format"><option value="32">32 bits (full precision)</option><option value="8">8 bits</option><option value="4">4 bits</option><option value="3">3 bits</option><option value="2">2 bits</option></select></label></div>
+      <div class="row"><button class="btn" id="newData">Collect a fresh set of examples</button></div>
+      <div class="stats">
+        <div class="stat"><span><span class="term" data-t="accuracy">Accuracy</span>, full precision</span><b id="accF"></b></div>
+        <div class="stat"><span>Accuracy, as stored</span><b id="accQ"></b></div>
+        <div class="stat"><span>Numbers in the model</span><b id="nPar"></b></div>
+        <div class="stat"><span>Model size</span><b id="mSize"></b></div>
+      </div>
+    </div>
+    <div class="card">
+      <canvas id="mlPlot" style="height:330px"></canvas>
+      <div class="legend" id="mlLegend"></div>
+      <h3 style="margin-top:12px">Where it goes wrong (<span class="term" data-t="confusion">confusion table</span>, new examples it has not seen)</h3>
+      <div id="cm"></div>
+    </div>
+  </div>
+  <div class="card"><h3>Who decided what?</h3><p style="margin:0" id="whoDecided"></p></div>
+  </div>
+  <details class="card"><summary>Show the maths</summary><div id="math-learn"></div></details>
+  <details class="card"><summary>What this simulation leaves out</summary>
+    <ul style="margin:0 0 0 18px;padding:0">
+      <li>The examples are simulated. Real data are messier, and differ from person to person, animal to animal, machine to machine.</li>
+      <li>This model is tiny on purpose, tens of bytes. Real models on small devices have thousands to millions of numbers. The trade-offs are the same.</li>
+      <li>A model that does well here has only been tested on data from the same simulated source. In the real world it must be tested on the people or things it will be used on.</li>
+    </ul></details>
+  <div class="card quiz" id="quiz-learn"></div>
+</section>
+
+<!-- ================= 4 LAST ================= -->
+<section id="lab-last" hidden>
+  <h2>4 · Last</h2>
+  <p class="lead">Most edge devices are asleep almost all the time. They wake, measure, perhaps send something by radio, and sleep again. Plan the routine, and decide where the thinking happens: in the <span class="term" data-t="edgecloud">cloud</span> or on the device.</p>
+  <div class="card predict" id="pred-last"></div>
+  <div id="body-last" class="locked">
+  <div class="grid2">
+    <div class="card">
+      <div class="fields">
+        <label for="batSel">Battery</label>
+        <select id="batSel"><option value="225">Coin cell (225 mAh)</option><option value="1000">2 × AAA (1000 mAh)</option><option value="2500">2 × AA (2500 mAh)</option><option value="2000">Small rechargeable (2000 mAh)</option></select>
+        <label for="pPeriod">Wake up every (seconds)</label><input type="number" id="pPeriod" min="0.1" step="any" value="60">
+        <label for="pTact" id="awakeLabel">Awake and measuring, per wake-up (ms)</label><input type="number" id="pTact" min="0" step="any" value="50">
+        <label for="pIact">Current while awake (mA)</label><input type="number" id="pIact" min="0" step="any" value="5">
+        <label for="pIsleep">Current while asleep (µA)</label><input type="number" id="pIsleep" min="0" step="any" value="5">
+        <label for="radioSel">Radio</label>
+        <select id="radioSel"><option value="10">Bluetooth Low Energy, short range (~10 mA)</option><option value="40">LoRa, long range (~40 mA)</option><option value="150">Wi-Fi (~150 mA)</option></select>
+        <label for="pTtx" id="radioTimeLabel">Radio on, per message (ms)</label><input type="number" id="pTtx" min="0" step="any" value="5">
+        <label for="thinkSel">Where is the thinking done?</label>
+        <select id="thinkSel"><option value="cloud">In the cloud: send raw data every wake-up</option><option value="edge">On the device: send only alerts</option></select>
+        <label for="pAlerts" id="pAlertsLbl">Alerts per day</label><input type="number" id="pAlerts" min="0" step="any" value="10">
+      </div>
+      <p class="hint">Currents are round, order-of-magnitude teaching values. Real parts differ; a real design starts from the datasheet.</p>
+      <p class="hint" id="shippingHardware" hidden>The shipping company supplies the two AAA cells and Wi-Fi tracker. The hardware specifications are fixed. Changing the wake interval also changes the temperature checks in step 2.</p>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><span>Average current</span><b id="pAvg"></b></div>
+        <div class="stat"><span>Battery life</span><b id="pLife"></b></div>
+        <div class="stat"><span>Time spent asleep</span><b id="pDuty"></b></div>
+        <div class="stat"><span>Data leaving the device per day</span><b id="pData"></b></div>
+      </div>
+      <h3 style="margin-top:14px">Where the energy goes</h3>
+      <div class="bar"><div id="bAct" style="background:#f58518"></div><div id="bTx" style="background:#c62828"></div><div id="bSleep" style="background:#4c78a8"></div></div>
+      <div class="legend">
+        <span><i style="background:#f58518"></i>awake <b id="sAct"></b></span>
+        <span><i style="background:#c62828"></i>radio <b id="sTx"></b></span>
+        <span><i style="background:#4c78a8"></i>asleep <b id="sSleep"></b></span>
+      </div>
+      <p class="fb" id="privacyNote"></p>
+      <p class="hint" id="shippingPowerNote" hidden></p>
+    </div>
+  </div>
+  </div>
+  <details class="card"><summary>Show the maths</summary><div id="math-last"></div></details>
+  <details class="card"><summary>What this simulation leaves out</summary>
+    <ul style="margin:0 0 0 18px;padding:0">
+      <li>Batteries slowly lose charge on their own and deliver less in the cold. Very long lifetimes shown here (many years) will not be reached in practice.</li>
+      <li>Starting a radio and connecting to a network costs extra energy that is folded into the "radio on" time here.</li>
+      <li>Radio current depends on distance and obstacles. The values here are typical sizes, not measurements.</li>
+    </ul></details>
+  <div class="card quiz" id="quiz-last"></div>
+</section>
+
+<!-- ================= 5 BRIEF ================= -->
+<section id="lab-brief" hidden>
+  <h2>5 · Design brief</h2>
+  <p class="lead" id="briefIntro">This page reads the choices you made in steps 3 and 4 and checks them against what your field needs. Go back, adjust, and return until the design works. Then explain your choices in your own words.</p>
+  <div id="shippingBrief" hidden>
+    <div class="card">
+      <h3>Compare tracker designs</h3>
+      <p>Save one design, change a setting in a lab, then return here to see what changed. Download your brief before closing or refreshing this page.</p>
+      <div class="row"><button class="btn" type="button" id="saveShippingDesign">Save this design</button><span class="hint" role="status" id="savedShippingStatus"></span></div>
+      <p class="hint" id="shippingTraceLabel"></p>
+      <div id="shippingOutcomeTable"></div>
+      <details style="margin-top:12px"><summary>Compare design settings</summary><div id="shippingSettingsTable"></div></details>
+    </div>
+    <div class="card">
+      <h3><label for="shippingChoice">Which design would you ship?</label></h3>
+      <select id="shippingChoice"><option value="">Choose a recommendation</option><option value="saved" disabled>Saved design</option><option value="current">Current design</option><option value="neither">Neither design</option></select>
+      <p><label for="shippingRationale">What risk would you ask the customer to accept?</label></p>
+      <p class="hint" id="shippingRationaleHelp">Use the comparison to explain your choice. Name the consequence of a late or missed warning.</p>
+      <textarea class="plain" id="shippingRationale" aria-describedby="shippingRationaleHelp"></textarea>
+    </div>
+  </div>
+  <div class="card"><div id="briefTable"></div><p class="hint" id="briefVerdict"></p></div>
+  <div class="grid2" id="generalBriefReflection">
+    <div class="card"><h3>Your main trade-off</h3><p class="hint" style="margin:0 0 6px">What did you give up to meet the requirements, and why was that acceptable?</p><textarea class="plain" id="bTrade"></textarea></div>
+    <div class="card"><h3>Who is affected if it is wrong?</h3><p class="hint" style="margin:0 0 6px">Look at the confusion table in step 3. Which mistake matters most in your field, and what would you check before using this for real?</p><textarea class="plain" id="bRisk"></textarea></div>
+  </div>
+  <div class="row"><button class="btn primary" id="dlBrief">Download my design brief</button><span class="hint" style="margin:0">Saves a text file you can hand in.</span></div>
+</section>
+
+<!-- ================= GLOSSARY / EVIDENCE ================= -->
+<section id="lab-ref" hidden>
+  <h2>Glossary</h2>
+  <div class="card"><div id="glossary"></div></div>
+  <h2>Why it is built this way</h2>
+  <p class="lead">Each design choice in this playground follows a published finding about how people learn. The playground itself has not yet been tested with students, so treat it as evidence-informed, not evidence-proven.</p>
+  <div class="card">
+    <table>
+      <tr><th style="width:32%">Design choice</th><th>Finding it follows</th><th style="width:30%">Source</th></tr>
+      <tr><td>You predict before you see the result.</td><td>Students who only watched a demonstration understood no better than students who never saw it. Those who predicted the outcome first understood significantly more.</td><td>Crouch et al. 2004, <a href="https://doi.org/10.1119/1.1707018">doi:10.1119/1.1707018</a>; Brod 2021, <a href="https://doi.org/10.3758/s13423-021-01904-1">doi:10.3758/s13423-021-01904-1</a></td></tr>
+      <tr><td>Each step is guided, not an open sandbox.</td><td>Across 72 studies, guidance during inquiry learning improved learning outcomes (effect size d = 0.50).</td><td>Lazonder and Harmsen 2016, <a href="https://doi.org/10.3102/0034654315627366">doi:10.3102/0034654315627366</a></td></tr>
+      <tr><td>The focus is on design decisions and comparing options, not on algorithm steps.</td><td>Instructors who teach machine learning to non-majors report that design decisions and comparing models are the hard part, not the algorithms.</td><td>Sulmont et al. 2019, <a href="https://doi.org/10.1145/3336124">doi:10.1145/3336124</a></td></tr>
+      <tr><td>You choose your own field, and the maths is worked through with your numbers.</td><td>The same instructors adapt examples to students' own domains and walk through problems by hand. Students also tend to underestimate human decisions in machine learning.</td><td>Sulmont et al. 2019, <a href="https://doi.org/10.1145/3287324.3287392">doi:10.1145/3287324.3287392</a>; Forte and Guzdial 2005, <a href="https://doi.org/10.1109/TE.2004.842924">doi:10.1109/TE.2004.842924</a></td></tr>
+      <tr><td>You read and run a program before you change one.</td><td>In 13 schools with 493 students, classes (ages 11 to 14) taught with Predict-Run-Investigate-Modify-Make did better on a post-test than a control group.</td><td>Sentance et al. 2019, <a href="https://doi.org/10.1080/08993408.2019.1608781">doi:10.1080/08993408.2019.1608781</a></td></tr>
+      <tr><td>It is a simulation, meant as a first step before real hardware.</td><td>A review in Science recommends combining virtual and physical labs. A 32-student study of microcontroller circuits found no statistically significant difference between simulator and real parts, with a tendency in favour of real parts.</td><td>de Jong et al. 2013, <a href="https://doi.org/10.1126/science.1230579">doi:10.1126/science.1230579</a>; Tselegkaridis and Sapounidis 2025, <a href="https://doi.org/10.1080/02635143.2025.2491073">doi:10.1080/02635143.2025.2491073</a></td></tr>
+    </table>
+  </div>
+</section>
+</main>
+<footer>Edge Playground · a teaching simulation. Everything runs inside this page; nothing is uploaded. <pre id="selftest" hidden></pre></footer>
+
+<script>
+"use strict";
+/* ============================================================
+   CORE: pure functions, no page access. Easy to test and reuse.
+   ============================================================ */
+const Core = (() => {
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function gauss(r) { let u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+
+  /* ---- sampling and analogue-to-digital conversion ---- */
+  const VREF = 3.3;
+  const sig = (f, t) => 1.65 + 1.5 * Math.sin(2 * Math.PI * f * t);
+  const aliasSigned = (f, fs) => f - fs * Math.round(f / fs);
+  function adc(v, bits) { const L = 2 ** bits; const code = clamp(Math.floor(v / VREF * L), 0, L - 1); return { code, volts: (code + 0.5) * VREF / L }; }
+  function adcRmsError(bits) { let s = 0; const n = 4000; for (let i = 0; i < n; i++) { const v = sig(1, i / n); const e = adc(v, bits).volts - v; s += e * e; } return Math.sqrt(s / n); }
+
+  /* ---- battery budget, with the choice of where the thinking is done ---- */
+  function powerBudget(p) {
+    const T = Math.max(1e-6, p.period_s * 1000), wakes = 86400000 / T, edge = p.mode === "edge";
+    const sends = edge ? Math.min(wakes, Math.max(0, p.alertsPerDay || 0)) : wakes;
+    const workMs = p.tAct_ms + (edge ? (p.compute_ms == null ? 5 : p.compute_ms) : 0);
+    const requiredCycleMs = workMs + (p.capture || sends > 0 ? p.tTx_ms : 0);
+    const work = clamp(workMs, 0, T);
+    const tt = clamp(p.tTx_ms * sends / wakes, 0, T - work);
+    const idle = Math.max(0, T - work - tt);
+    const waitMs = p.waitAwake ? idle : 0, ta = work + waitMs, ts = p.waitAwake ? 0 : idle;
+    const qa = p.iAct_mA * ta, qt = p.iTx_mA * tt, qs = p.iSleep_uA / 1000 * ts, q = qa + qt + qs, iavg = q / T;
+    const bytes = sends * (edge ? (p.labelBytes == null ? 2 : p.labelBytes) : (p.rawBytes == null ? 200 : p.rawBytes));
+    return { iavg_mA: iavg, hours: iavg > 0 ? p.cap_mAh / iavg : Infinity, sleepFrac: ts / T, T, ta, tt, ts, qa, qt, qs, waitMs, requiredCycleMs, fitsCycle: requiredCycleMs <= T, wakesPerDay: wakes, sendsPerDay: sends, bytesPerDay: bytes,
+             share: q > 0 ? { act: qa / q, tx: qt / q, sleep: qs / q } : { act: 0, tx: 0, sleep: 0 } };
+  }
+
+  /* ---- tiny machine learning: simulated motion sensor -> 2 features -> tiny network ---- */
+  const CLASSES = [ { A: 0.03, f: 0 }, { A: 0.6, f: 1.8 }, { A: 1.5, f: 3.0 }, { A: 0.6, f: 8.0 } ];
+  const SHIPPING_MOTION = [ { A: 0.03, f: 0 }, { A: 0.6, f: 3 }, { A: 1.5, f: 3 }, { A: 0.6, f: 15 } ];
+  const FS = 50, NWIN = 100;                       // a 2-second window at 50 measurements per second
+  function makeWindow(cls, noise, r, capture) {
+    const P = (capture ? SHIPPING_MOTION : CLASSES)[cls], A = P.A * (1 + 0.25 * gauss(r)), f = P.f * (1 + 0.12 * gauss(r)), ph = 2 * Math.PI * r();
+    const rate = capture ? capture.sampleRate : FS;
+    const x = new Float64Array(capture ? capture.samples : NWIN);
+    for (let i = 0; i < x.length; i++) {
+      const reading = A * Math.sin(2 * Math.PI * f * i / rate + ph) + noise * gauss(r);
+      x[i] = capture ? adc(reading + VREF / 2, capture.bits).volts - VREF / 2 : reading;
+    }
+    return x;
+  }
+  function features(x, rate = FS) {                // what the device computes before the model
+    let m = 0; for (const v of x) m += v; m /= x.length;
+    let s = 0, z = 0; for (let i = 0; i < x.length; i++) { const d = x[i] - m; s += d * d; if (i > 0 && (x[i] - m) * (x[i - 1] - m) < 0) z++; }
+    const rms = Math.sqrt(s / x.length), zps = z / (x.length / rate);
+    return [rms / 1.5, zps / 25];                  // scaled to roughly 0..1
+  }
+  function makeDataset(noise, seed, perClass, capture) {
+    const r = rng(seed), X = [], y = [];
+    for (let c = 0; c < CLASSES.length; c++) for (let i = 0; i < perClass; i++) {
+      // Each shipping recording keeps its own underlying motion when the sample rate changes.
+      const recording = capture ? rng(Math.floor(r() * 4294967296)) : r;
+      X.push(features(makeWindow(c, noise, recording, capture), capture ? capture.sampleRate : FS));
+      y.push(c);
+    }
+    return { X, y };
+  }
+  const NIN = 2, NOUT = CLASSES.length;
+  const scaleIn = f => [(f[0] - 0.4) * 3, (f[1] - 0.5) * 3];
+  function initMLP(H, seed) {
+    const r = rng(seed), mk = (n, s) => Float64Array.from({ length: n }, () => s * gauss(r));
+    return { H, W1: mk(H * NIN, 0.8), b1: new Float64Array(H), W2: mk(NOUT * H, 0.5), b2: new Float64Array(NOUT) };
+  }
+  function forward(m, f, h, o) {
+    const x = scaleIn(f), H = m.H;
+    for (let j = 0; j < H; j++) h[j] = Math.tanh(m.W1[j * 2] * x[0] + m.W1[j * 2 + 1] * x[1] + m.b1[j]);
+    for (let k = 0; k < NOUT; k++) { let s = m.b2[k]; for (let j = 0; j < H; j++) s += m.W2[k * H + j] * h[j]; o[k] = s; }
+    return x;
+  }
+  function predict(m, f) { const h = new Float64Array(m.H), o = new Float64Array(NOUT); forward(m, f, h, o); let b = 0; for (let k = 1; k < NOUT; k++) if (o[k] > o[b]) b = k; return b; }
+  function train(m, data, epochs, lr, mom) {
+    const H = m.H, N = data.X.length, keys = ["W1", "b1", "W2", "b2"];
+    const g = {}, v = {}; for (const k of keys) { g[k] = new Float64Array(m[k].length); v[k] = new Float64Array(m[k].length); }
+    const h = new Float64Array(H), o = new Float64Array(NOUT), p = new Float64Array(NOUT), dh = new Float64Array(H);
+    for (let ep = 0; ep < epochs; ep++) {
+      for (const k of keys) g[k].fill(0);
+      for (let n = 0; n < N; n++) {
+        const x = forward(m, data.X[n], h, o);
+        let mx = -Infinity; for (let k = 0; k < NOUT; k++) mx = Math.max(mx, o[k]);
+        let z = 0; for (let k = 0; k < NOUT; k++) { p[k] = Math.exp(o[k] - mx); z += p[k]; }
+        dh.fill(0);
+        for (let k = 0; k < NOUT; k++) { const d = p[k] / z - (data.y[n] === k ? 1 : 0); g.b2[k] += d; for (let j = 0; j < H; j++) { g.W2[k * H + j] += d * h[j]; dh[j] += d * m.W2[k * H + j]; } }
+        for (let j = 0; j < H; j++) { const d = dh[j] * (1 - h[j] * h[j]); g.b1[j] += d; g.W1[j * 2] += d * x[0]; g.W1[j * 2 + 1] += d * x[1]; }
+      }
+      for (const k of keys) for (let i = 0; i < m[k].length; i++) { v[k][i] = mom * v[k][i] - lr * g[k][i] / N; m[k][i] += v[k][i]; }
+    }
+    return m;
+  }
+  function quantArr(a, bits) {                      // round each number to one of (2^bits - 1) evenly spaced values
+    if (bits >= 32) return Float64Array.from(a);
+    let mx = 0; for (const v of a) mx = Math.max(mx, Math.abs(v)); if (mx === 0) return Float64Array.from(a);
+    const q = 2 ** (bits - 1) - 1, s = mx / q;
+    return Float64Array.from(a, v => clamp(Math.round(v / s), -q, q) * s);
+  }
+  const quantize = (m, bits) => ({ H: m.H, W1: quantArr(m.W1, bits), b1: quantArr(m.b1, bits), W2: quantArr(m.W2, bits), b2: quantArr(m.b2, bits) });
+  function confusion(m, d) { const C = Array.from({ length: NOUT }, () => new Array(NOUT).fill(0)); for (let i = 0; i < d.X.length; i++) C[d.y[i]][predict(m, d.X[i])]++; return C; }
+  const accuracy = (m, d) => { const C = confusion(m, d); let c = 0; for (let k = 0; k < NOUT; k++) c += C[k][k]; return c / d.X.length; };
+  const nParams = H => H * NIN + H + NOUT * H + NOUT;
+  const sizeBytes = (H, bits) => Math.ceil(nParams(H) * bits / 8);
+  const ciHalf = (p, n) => 1.96 * Math.sqrt(Math.max(p * (1 - p), 0) / n);   // rough 95% margin for an accuracy measured on n examples
+
+  /* ---- rule -> program ---- */
+  function ruleCode(r, includeReadTime = false) {
+    const read = r.sensor === "knob"
+      ? "  return analogRead(A0) / 1023 * 100;           // knob position as a percentage"
+      : "  const volts = analogRead(A1) * 3.3 / 1023;    // turn the raw number (0..1023) back into volts\n  return (volts - 0.5) * 100;                   // this sensor gives 0.5 V plus 10 mV per degree";
+    const waitCall = r.wait === "delay" ? "delay" : "sleep";
+    const waitTime = includeReadTime ? "EVERY_MS - 20" : "EVERY_MS";
+    const waitNote = includeReadTime ? "remaining time until the next check" : "waiting " + (r.wait === "delay" ? "while awake" : "while asleep");
+    return "// Written by the rule builder. Switch to \"Edit the code\" to change it.\n" +
+      "const EVERY_MS = " + Math.round(Math.max(0.2, +r.every || 0.2) * 1000) + ";   // time between checks\n" +
+      "const LIMIT = " + (+r.limit || 0) + ";\n\n" +
+      "function readSensor() {\n" + read + "\n}\n\n" +
+      "function loop() {\n" +
+      "  delay(20);                                    // taking a reading keeps the processor awake for about 20 ms\n" +
+      "  const value = readSensor();\n" +
+      "  digitalWrite(LED, value " + (r.cmp === "<" ? "<" : ">") + " LIMIT ? HIGH : LOW);\n" +
+      (r.print ? "  Serial.println(\"reading = \" + value.toFixed(1));\n" : "") +
+      "  " + waitCall + "(" + waitTime + ");                        // " + waitNote + "\n" +
+      "}";
+  }
+
+  // Each row holds a constant temperature over [start_s, stop_s).
+  const shippingRoute = [
+    [0, 70, 5], [70, 280, 9], [280, 610, 6.5], [610, 1170, 12],
+    [1170, 1505, 7.5], [1505, 1920, 8.5], [1920, 2160, 5]
+  ];
+  function testShippingRule(rule, deadline_s) {
+    const events = shippingRoute.map(([start_s, stop_s, temp_C]) =>
+      ({ start_s, stop_s, temp_C, warm: temp_C > 8, alarm_s: null }));
+    const result = { id: "route-A", name: "Route A", deadline_s, total: events.filter(e => e.warm).length,
+      events, tested: false, worstDelay_s: null, missed: null, falseAlarms: null, ok: false, reason: "" };
+    if (!rule) {
+      result.reason = "Custom code has no automatic route score. Select Build a rule to test a shipping design.";
+      return result;
+    }
+    const period_ms = Math.round(rule.every * 1000);
+    if (!Number.isFinite(period_ms) || period_ms < 200 || !Number.isFinite(rule.limit)) {
+      result.reason = "Enter a threshold and an interval of at least 0.2 seconds to test the rule.";
+      return result;
+    }
+    result.tested = true;
+    result.missed = 0;
+    result.falseAlarms = 0;
+    for (const event of events) {
+      const first = Math.ceil(event.start_s * 1000 / period_ms);
+      const checks = Math.ceil(event.stop_s * 1000 / period_ms) - first;
+      const adcCode = Math.round((0.5 + 0.01 * event.temp_C) / 3.3 * 1023);
+      const reading = rule.sensor === "knob" ? 512 / 1023 * 100 : (adcCode * 3.3 / 1023 - 0.5) * 100;
+      const warns = rule.cmp === "<" ? reading < rule.limit : reading > rule.limit;
+      if (checks > 0 && warns) {
+        event.alarm_s = first * period_ms / 1000;
+        if (event.warm) {
+          const delay_s = (first * period_ms - event.start_s * 1000) / 1000;
+          result.worstDelay_s = Math.max(result.worstDelay_s ?? 0, delay_s);
+        } else {
+          result.falseAlarms += checks;
+        }
+      } else if (event.warm) {
+        result.missed++;
+      }
+    }
+    result.ok = result.missed === 0 && result.falseAlarms === 0 && result.worstDelay_s <= deadline_s;
+    return result;
+  }
+
+  /* ---- design brief ---- */
+  function checkDesign(t, d) {
+    const rows = [
+      { need: "Battery lasts at least " + t.lifeDays + " days" + (t.lifeDays >= 730 ? " (" + +(t.lifeDays / 365).toFixed(1) + " years)" : ""), got: d.lifeDays, ok: d.lifeDays >= t.lifeDays, kind: "life" },
+      { need: "Recognises the four states correctly at least " + Math.round(t.acc * 100) + " % of the time", got: d.acc, ok: d.acc >= t.acc, kind: "acc" },
+      { need: "Model fits in " + t.bytes + " bytes or less", got: d.bytes, ok: d.bytes <= t.bytes, kind: "bytes" } ];
+    if (t.privacy) rows.push({ need: "Raw movement data never leaves the device", got: d.mode, ok: d.mode === "edge", kind: "privacy" });
+    if (t.deadline_s) {
+      if (!d.r?.fitsCycle || !Number.isFinite(d.lifeDays)) rows[0].ok = false;
+      rows.push(
+        { need: "Use the supplied two AAA cells and Wi-Fi radio", ok: d.p?.cap_mAh === 1000 && d.p?.iTx_mA === 150, kind: "hardware" },
+        { need: "Finish measuring and sending before the next scheduled check", ok: !!d.r?.fitsCycle, kind: "schedule" },
+        { need: "Flag each warm excursion on Route A within " + t.deadline_s / 60 + " minutes, with zero false alarms", ok: !!d.trace?.ok, kind: "route" }
+      );
+    }
+    return rows;
+  }
+
+  return { clamp, rng, gauss, VREF, sig, aliasSigned, adc, adcRmsError, powerBudget, CLASSES, FS, NWIN, makeWindow, features,
+           makeDataset, initMLP, predict, train, quantize, confusion, accuracy, nParams, sizeBytes, ciHalf, ruleCode, testShippingRule, checkDesign };
+})();
+
+/* ============================================================
+   CONTENT: fields of study, predictions, questions, glossary
+   ============================================================ */
+const SCEN = {
+  health: { label: "Health and care",
+    story: "You are advising a care provider. They want a wrist band for older adults who live alone. It should notice whether the person is resting, walking, hurrying, or has a hand tremor, and send an alert when something looks wrong. It must be light, so it runs on a coin cell. The movement data is personal health information.",
+    classes: ["resting", "walking", "hurrying", "tremor"], presets: [["Walking, about 2 per second", 2], ["Hand tremor, about 6 per second", 6]],
+    rule: { sensor: "temp", cmp: ">", limit: 38, every: 2, note: "Example: a body temperature above 38 °C usually counts as a fever." },
+    power: { bat: 225, period: 2, tact: 20, radio: 10, ttx: 5, alerts: 10 }, targets: { lifeDays: 180, acc: 0.90, bytes: 64, privacy: true } },
+  environment: { label: "Environment and wildlife",
+    story: "You are working with a conservation team. They want a collar for wild deer that records whether the animal is resting, walking, running or shaking, to study how roads change its behaviour. Nobody can change the battery for two years. The only link is a long-range radio that is slow and costly in energy.",
+    classes: ["resting", "walking", "running", "shaking"], presets: [["Walking, about 2 per second", 2], ["Running, about 4 per second", 4]],
+    rule: { sensor: "temp", cmp: "<", limit: 0, every: 10, note: "Example: below 0 °C, flag a frost night." },
+    power: { bat: 2500, period: 10, tact: 20, radio: 40, ttx: 100, alerts: 24 }, targets: { lifeDays: 730, acc: 0.85, bytes: 64, privacy: false } },
+  business: { label: "Business and logistics",
+    story: "A company shipping vaccines needs a tracker for a 60-day voyage. It supplies two AAA cells and a Wi-Fi radio. Your tracker must identify four types of package movement. For this simulated shipment, the contract calls for a warning at the box within five minutes of each excursion above 8 °C, with zero false alarms on the test route. Choose how often to check the box and what to send over Wi-Fi.",
+    classes: ["still", "smooth ride", "heavy bumps", "vibration"], presets: [["Truck bounce, about 3 per second", 3], ["Engine vibration, about 15 per second", 15]],
+    rule: { sensor: "temp", cmp: ">", limit: 8, every: 60, note: "The shipping contract defines a warm excursion as above 8 °C. Inspect Route A below to see what the tracker catches." },
+    power: { bat: 1000, period: 60, tact: 50, radio: 150, ttx: 2000, alerts: 6 }, targets: { lifeDays: 60, acc: 0.90, bytes: 64, privacy: false, deadline_s: 300 } },
+  buildings: { label: "Buildings and cities",
+    story: "You are advising a city that wants small stick-on sensors for ventilation fans in public buildings. Each sensor should tell whether a fan is off, running normally, overloaded, or vibrating in a way that suggests a worn part, so staff can repair it before it fails. It should last five years on two AA cells.",
+    classes: ["off", "normal", "overloaded", "worn part"], presets: [["Slow wobble, about 1 per second", 1], ["Fan vibration, about 12 per second", 12]],
+    rule: { sensor: "temp", cmp: ">", limit: 26, every: 5, note: "Example: above 26 °C, the room needs more ventilation." },
+    power: { bat: 2500, period: 5, tact: 100, radio: 10, ttx: 5, alerts: 4 }, targets: { lifeDays: 1825, acc: 0.90, bytes: 64, privacy: false } }
+};
+const LABS = ["sense", "react", "learn", "last"];
+const PRED = {
+  sense: { q: "A signal repeats 9 times per second. The device measures it 10 times per second. What will the device believe it is seeing?",
+    opts: ["The right signal, 9 per second, just a little rough", "A slow signal, about 1 per second, that does not exist", "Nothing at all, a flat line"], correct: () => 1,
+    why: "It sees a false slow wave at 1 per second. Measuring too rarely does not just lose detail, it invents a signal. This is called aliasing. The controls are now set to this case so you can see it.",
+    after() { $("sf").value = 9; $("fs").value = 10; } },
+  react: { q: "Two devices check a sensor every 2 seconds. Device A stays awake while it waits. Device B sleeps while it waits. How much longer does B's battery last?",
+    opts: ["About the same", "About twice as long", "More than ten times as long"], correct: () => 2,
+    why: "More than ten times. In this simulation a sleeping processor uses a thousand times less current than an awake one, and the device spends almost all its time waiting. Try it: run the rule with \"sleeps\", then with \"stays awake\". Keep the warning light off while you compare, because a lit light uses more current than the processor itself." },
+  learn: { q: "You store each number in the model with 8 bits instead of 32. The model becomes four times smaller. What happens to its accuracy?",
+    opts: ["It drops a lot, by ten points or more", "It drops a little or not at all", "It improves a lot"], correct: () => 1,
+    why: "It usually drops a little or not at all. Most of the precision in a 32-bit number is not needed to make the decision. Check it below, then keep going to 4, 3 and 2 bits to find where it breaks." },
+  last: { q: "With the starting settings for your field, which takes the largest share of the battery?",
+    opts: ["The short moments the device is awake and measuring", "The radio", "The long stretches asleep"],
+    correct: () => { const s = powerNow().share; return s.act >= s.tx && s.act >= s.sleep ? 0 : s.tx >= s.sleep ? 1 : 2; },
+    why: () => { const s = powerNow().share; return "For this design: awake " + pct(s.act) + ", radio " + pct(s.tx) + ", asleep " + pct(s.sleep) + ". The answer changes from one design to another, which is why you calculate instead of guessing."; } }
+};
+const QUIZ = {
+  sense: [
+    { q: "A river level changes over hours. A voice changes thousands of times per second. Which needs the higher sample rate?", opts: ["The river level", "The voice", "Both need the same"], a: 1, why: "The sample rate must be more than twice the fastest change you care about. Slow signals can be measured rarely, which saves energy and data." },
+    { q: "You add one bit to each measurement, from 8 to 9. What happens to the smallest change the device can tell apart?", opts: ["It halves", "It shrinks by one ninth", "Nothing"], a: 0, why: "Each extra bit doubles the number of levels, so the step halves." } ],
+  react: [
+    { q: "Why does sleeping between checks save so much?", opts: ["The sensor is more accurate after sleep", "Asleep, the processor uses roughly a thousand times less current, and waiting is most of its day", "The battery recharges during sleep"], a: 1, why: "In this simulation: 5 mA awake against 0.005 mA asleep. What matters is the average over the whole day." },
+    { q: "A sensor reading arrives as 512 on a scale of 0 to 1023, where 1023 means 3.3 volts. Roughly what voltage is that?", opts: ["0.5 V", "1.65 V", "5.12 V"], a: 1, why: "512 is half of 1023, and half of 3.3 V is 1.65 V. Every reading is a raw number that the program must convert into a real quantity." } ],
+  learn: [
+    { q: "A model is 95 % accurate overall. What can that single number hide?", opts: ["Nothing, 95 % is always good enough", "That one of the states is recognised badly while the others are fine", "How many bytes it uses"], a: 1, why: "Overall accuracy averages over all states. The confusion table shows which state is mistaken for which. In practice the rare, important state is often the weak one." },
+    { q: "Which of these was decided by a person, not learned by the computer?", opts: ["The value of each number in the model", "Which states to label and which features to measure", "Neither"], a: 1, why: "People choose the labels, the features, the amount of data and the size of the model. The computer only tunes the numbers inside the model." } ],
+  last: [
+    { q: "A device is asleep 99.9 % of the time. Can sleep still be the largest share of its energy use?", opts: ["Yes", "No"], a: 0, why: "Yes. A tiny current over a very long time adds up. That is why the sleep current on the datasheet matters so much." },
+    { q: "Moving the decision from the cloud onto the device mainly reduces which cost?", opts: ["Sleep current", "Radio time and the amount of data that leaves the device", "Battery capacity"], a: 1, why: "The device sends a short alert only when needed instead of raw data every time. That saves radio energy and keeps raw data private." } ]
+};
+const GLOSS = {
+  sensor: ["Sensor", "A part that turns something physical, such as temperature or movement, into an electrical signal."],
+  mcu: ["Microcontroller", "A complete small computer on one chip: processor, memory and connections for sensors. It costs little and uses very little power."],
+  samplerate: ["Sample rate", "How many measurements the device takes per second. Measured in hertz (Hz): 10 Hz means 10 per second."],
+  bit: ["Bit", "The smallest unit of digital information. A measurement stored with n bits can take 2 to the power n different values."],
+  aliasing: ["Aliasing", "A false, slower signal that appears when something is measured less than twice per cycle."],
+  rounding: ["Rounding error", "The gap between the true value and the nearest value the device can store. Engineers call it quantisation error."],
+  current: ["Current", "How fast electric charge flows, measured in milliamps (mA) or microamps (µA). 1 mA = 1000 µA."],
+  mah: ["Battery capacity", "How much charge a battery holds, in milliamp-hours (mAh). A 225 mAh battery can supply 1 mA for about 225 hours."],
+  sleep: ["Sleep mode", "A state where the processor switches almost everything off and only waits for a timer or a signal."],
+  feature: ["Feature", "A summary number computed from raw measurements, such as how strong a movement is. Models usually work on features, not raw data."],
+  model: ["Model", "A list of numbers, tuned from examples, that turns features into a decision."],
+  accuracy: ["Accuracy", "The share of new examples the model gets right. Always measured on examples it was not trained on."],
+  confusion: ["Confusion table", "A table that counts, for each true state, what the model answered. It shows which mistakes are made, not just how many."],
+  quant: ["Quantisation (of a model)", "Storing each number in the model with fewer bits to make the model smaller."],
+  edgecloud: ["Edge and cloud", "\"Cloud\" means the data is sent to large computers elsewhere to be analysed. \"Edge\" means the analysis happens on the small device itself."],
+  tinyml: ["TinyML", "Machine learning that runs on microcontrollers, using very little memory and power."]
+};
+
+/* ============================================================
+   PAGE
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const S = { scen: "health", pred: {}, quiz: {} };
+const SC = () => SCEN[S.scen];
+const pct = x => (x * 100).toFixed(0) + " %";
+function ctxOf(id) {
+  const c = $(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const g = c.getContext("2d"); if (!g) return { g: null, w: 0, h: 0 };
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return { g, w, h };
+}
+function fmtLife(hours) {
+  if (!isFinite(hours)) return "—";
+  if (hours < 1) return (hours * 60).toFixed(0) + " min";
+  if (hours < 48) return hours.toFixed(1) + " hours";
+  const d = hours / 24; if (d < 730) return d.toFixed(0) + " days";
+  return (d / 365).toFixed(1) + " years";
+}
+function fmtCurrent(mA) { return mA >= 1 ? mA.toFixed(2) + " mA" : (mA * 1000).toFixed(mA * 1000 >= 100 ? 0 : 1) + " µA"; }
+function fmtBytes(b) { return b < 1024 ? b.toFixed(0) + " bytes" : b < 1048576 ? (b / 1024).toFixed(1) + " kB" : (b / 1048576).toFixed(1) + " MB"; }
+const n2 = (x, d = 2) => String(Number(Number(x).toFixed(d)));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------------- tabs ---------------- */
+const renderers = {};
+const TABS = ["start", "sense", "react", "learn", "last", "brief", "ref"];
+function showTab(name) {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  for (const t of TABS) $("lab-" + t).hidden = t !== name;
+  if (renderers[name]) renderers[name]();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("resize", () => { for (const t of ["sense", "learn"]) if (!$("lab-" + t).hidden) renderers[t](); });
+
+/* ---------------- predict-first cards and check-yourself questions ---------------- */
+function renderPredict(lab) {
+  const P = PRED[lab], st = S.pred[lab], c = st ? st.correct : -1;
+  let h = "<h3>Predict first</h3><p style=\"margin:0\">" + esc(P.q) + "</p><div class=\"opts\">";
+  P.opts.forEach((o, i) => { h += "<button class=\"opt" + (st ? (i === c ? " right" : i === st.choice ? " wrong" : "") : "") + "\" data-pred=\"" + lab + "\" data-i=\"" + i + "\"" + (st ? " disabled" : "") + ">" + esc(o) + "</button>"; });
+  h += "</div>";
+  if (!st) h += "<button class=\"link\" data-skip=\"" + lab + "\">Skip the prediction and show the controls</button>";
+  else h += "<p class=\"fb\">" + (st.choice < 0 ? "" : st.choice === c ? "<b class=\"ok\">Your prediction was right.</b> " : "<b class=\"bad\">Not what you expected?</b> ") + esc(st.why) + "</p>";
+  $("pred-" + lab).innerHTML = h;
+  const controls = $("body-" + lab);
+  controls.classList.toggle("locked", !st);
+  controls.inert = !st;
+}
+function answerPredict(lab, i) {
+  if (S.pred[lab]) return;
+  const P = PRED[lab];
+  S.pred[lab] = { choice: i, correct: P.correct(), why: typeof P.why === "function" ? P.why() : P.why };
+  if (P.after) P.after();
+  renderPredict(lab); if (renderers[lab]) renderers[lab]();
+}
+function renderQuiz(lab) {
+  let h = "<h3>Check yourself</h3>";
+  QUIZ[lab].forEach((Q, k) => {
+    const st = S.quiz[lab + k];
+    h += "<p style=\"margin:8px 0 0\"><b>" + (k + 1) + ".</b> " + esc(Q.q) + "</p><div class=\"opts\">";
+    Q.opts.forEach((o, i) => { h += "<button class=\"opt" + (st ? (i === Q.a ? " right" : i === st.choice ? " wrong" : "") : "") + "\" data-quiz=\"" + lab + "\" data-k=\"" + k + "\" data-i=\"" + i + "\"" + (st ? " disabled" : "") + ">" + esc(o) + "</button>"; });
+    h += "</div>"; if (st) h += "<p class=\"fb\">" + esc(Q.why) + "</p>";
+  });
+  $("quiz-" + lab).innerHTML = h;
+}
+function answerQuiz(lab, k, i) { if (S.quiz[lab + k]) return; S.quiz[lab + k] = { choice: i, ok: i === QUIZ[lab][k].a }; renderQuiz(lab); }
+function quizScore() { let ok = 0, done = 0, total = 0; for (const l of LABS) QUIZ[l].forEach((Q, k) => { total++; const s = S.quiz[l + k]; if (s) { done++; if (s.ok) ok++; } }); return { ok, done, total }; }
+document.addEventListener("click", e => {
+  const t = e.target.closest ? e.target.closest("[data-pred],[data-skip],[data-quiz],[data-go],[data-preset],[data-tab]") : null; if (!t) return;
+  const d = t.dataset;
+  if (d.pred) answerPredict(d.pred, +d.i);
+  else if (d.skip) answerPredict(d.skip, -1);
+  else if (d.quiz) answerQuiz(d.quiz, +d.k, +d.i);
+  else if (d.go) showTab(d.go);
+  else if (d.preset) { $("sf").value = d.preset; renderers.sense(); }
+  else if (d.tab) showTab(d.tab);
+});
+
+/* ---------------- field of study ---------------- */
+function applyScenario(key) {
+  S.scen = key; const sc = SC(), p = sc.power, r = sc.rule;
+  const shipping = key === "business";
+  document.body.classList.toggle("shipping", shipping);
+  for (const id of ["shippingRoute", "shippingBench", "shippingHardware"]) $(id).hidden = !shipping;
+  for (const id of ["batSel", "radioSel", "pTact", "pIact", "pIsleep", "pTtx"]) $(id).disabled = shipping;
+  $("pPeriod").min = shipping ? "0.2" : "0.1";
+  $("batSel").value = p.bat; $("pPeriod").value = p.period; $("pTact").value = p.tact; $("pIact").value = 5; $("pIsleep").value = 5; $("radioSel").value = p.radio; $("pTtx").value = p.ttx; $("pAlerts").value = p.alerts; $("thinkSel").value = "cloud";
+  $("rSensor").value = r.sensor; $("rCmp").value = r.cmp; $("rLimit").value = r.limit; $("rEvery").value = r.every; $("ruleNote").textContent = r.note;
+  $("presets").innerHTML = "<span class=\"hint\" style=\"margin:0\">Try:</span>" + sc.presets.map(x => "<button class=\"btn\" data-preset=\"" + x[1] + "\">" + esc(x[0]) + "</button>").join("");
+  delete S.pred.last;
+  if (shipping) $("rWait").value = "sleep";
+  Board.stop();
+  Rule.mode();
+  for (const l of LABS) { renderPredict(l); renderQuiz(l); }
+  for (const t of ["start", "sense", "learn", "last", "brief"]) renderers[t]();
+}
+renderers.start = function () {
+  const sc = SC(), t = sc.targets;
+  $("scStory").textContent = sc.story;
+  $("scTargets").innerHTML = Core.checkDesign(t, { lifeDays: 0, acc: 0, bytes: 0, mode: "cloud" }).map(r => "<li>" + esc(r.need) + "</li>").join("");
+};
+
+/* ================= 2 REACT: virtual board ================= */
+const Board = (() => {
+  const PIN = { LED: 13, PWM_LED: 9, BUTTON: 2, A0: 14, A1: 15 };
+  const I_ACTIVE = 5, I_SLEEP = 0.005, I_LED = 8;      // mA, illustrative teaching values
+  const EXAMPLES = {
+"Blink": `// Blink: the first program on every new board.
+function setup() {
+  pinMode(LED, OUTPUT);
+}
+
+function loop() {
+  digitalWrite(LED, HIGH);
+  delay(500);
+  digitalWrite(LED, LOW);
+  delay(500);
+}`,
+"Button": `// The light follows the button.
+function loop() {
+  digitalWrite(LED, digitalRead(BUTTON));
+  delay(20);
+}`,
+"Dimmer": `// The knob sets the brightness of the dimmable light.
+function loop() {
+  const knob = analogRead(A0);        // 0..1023
+  analogWrite(PWM_LED, knob / 4);     // 0..255
+  Serial.println("knob = " + knob);
+  delay(200);
+}`,
+"Count presses": `// Count how many times the button is pressed.
+let count = 0;
+let before = LOW;
+
+function loop() {
+  const now = digitalRead(BUTTON);
+  if (now === HIGH && before === LOW) {
+    count = count + 1;
+    Serial.println("presses: " + count);
+  }
+  before = now;
+  delay(20);
+}`
+  };
+  const STOP = { stop: true };
+  const st = { led: 0, pwm: 0, button: 0, sleeping: false, running: false, q: 0, t: 0, last: 0, t0: 0, ledChanges: 0 };
+  let runId = 0, pending = null, uiTimer = null, lines = [];
+
+  function account() {                                  // add up the charge used so far, with the current state
+    if (!st.running) return;
+    const now = performance.now(), dt = now - st.last; st.last = now;
+    const i = (st.sleeping ? I_SLEEP : I_ACTIVE) + (st.led ? I_LED : 0) + st.pwm / 255 * I_LED;
+    st.q += i * dt; st.t += dt;
+  }
+  function log(s) { lines.push(String(s)); if (lines.length > 200) lines = lines.slice(-200); const el = $("serial"); el.textContent = lines.join("\n"); el.scrollTop = el.scrollHeight; }
+  function paint() {
+    $("led").classList.toggle("on", !!st.led); $("ledTxt").textContent = st.led ? "on" : "off";
+    const a = st.pwm / 255; $("pwmLed").style.background = a > 0 ? "rgba(255,214,10," + (0.25 + 0.75 * a) + ")" : ""; $("pwmLed").style.boxShadow = a > 0 ? "0 0 " + 16 * a + "px " + 4 * a + "px rgba(255,214,10,.7)" : "";
+    $("pwmTxt").textContent = Math.round(st.pwm);
+    $("runState").textContent = st.running ? "running" : "stopped"; $("runState").classList.toggle("run", st.running);
+    $("cpuState").textContent = st.running ? (st.sleeping ? "asleep" : "awake") : "—";
+    if (st.t > 200) {
+      const iavg = st.q / st.t; $("iAvg").textContent = fmtCurrent(iavg); $("life1").textContent = fmtLife(225 / iavg);
+      $("math-react-live").textContent = "charge used so far = " + n2(st.q / 3600000, 6) + " mAh in " + n2(st.t / 1000, 1) + " s\naverage current     = " + fmtCurrent(iavg) + "\nbattery life        = 225 mAh ÷ " + n2(iavg, 4) + " mA = " + n2(225 / iavg, 0) + " hours = " + fmtLife(225 / iavg);
+    } else if (!st.running && st.t === 0) { $("iAvg").textContent = "—"; $("life1").textContent = "—"; }
+  }
+  function wait(ms, id, sleeping) {
+    return new Promise((res, rej) => {
+      if (id !== runId) return rej(STOP);
+      account(); st.sleeping = sleeping;
+      const timer = setTimeout(() => { pending = null; account(); st.sleeping = false; id === runId ? res() : rej(STOP); }, Math.max(0, +ms || 0));
+      pending = { timer, rej };
+    });
+  }
+  function api(id) {
+    const guard = () => { if (id !== runId) throw STOP; };
+    const tempAdc = () => Math.round((0.5 + 0.01 * +$("temp").value) / 3.3 * 1023);
+    return {
+      HIGH: 1, LOW: 0, INPUT: 0, OUTPUT: 1, ...PIN,
+      pinMode() { guard(); },
+      digitalWrite(pin, v) { guard(); account(); const on = v ? 1 : 0; if (pin === PIN.LED) { if (on !== st.led) st.ledChanges++; st.led = on; } else if (pin === PIN.PWM_LED) st.pwm = on * 255; },
+      analogWrite(pin, v) { guard(); account(); v = Core.clamp(+v || 0, 0, 255); if (pin === PIN.PWM_LED) st.pwm = v; else if (pin === PIN.LED) st.led = v > 127 ? 1 : 0; },
+      digitalRead(pin) { guard(); return pin === PIN.BUTTON ? st.button : pin === PIN.LED ? st.led : 0; },
+      analogRead(pin) { guard(); return pin === PIN.A0 ? +$("pot").value : pin === PIN.A1 ? tempAdc() : 0; },
+      millis() { return Math.round(performance.now() - st.t0); },
+      delay: ms => wait(ms, id, false),
+      sleep: ms => wait(ms, id, true),
+      Serial: { println: s => { guard(); log(s); }, print: s => { guard(); log(s); } }
+    };
+  }
+  function compile(src, a) {                            // lets people write delay() without thinking about how the browser waits
+    const s = src.replace(/\bfunction\s+(setup|loop)\s*\(/g, "async function $1(").replace(/(^|[^\w.])(delay|sleep)\s*\(/g, "$1await $2(");
+    const f = new Function(...Object.keys(a), '"use strict";\n' + s + '\n;return { setup: typeof setup === "function" ? setup : null, loop: typeof loop === "function" ? loop : null };');
+    return f(...Object.values(a));
+  }
+  function stop() {
+    account(); runId++; st.running = false; st.sleeping = false;
+    if (pending) { clearTimeout(pending.timer); pending.rej(STOP); pending = null; }
+    if (uiTimer) { clearInterval(uiTimer); uiTimer = null; }
+    st.led = 0; st.pwm = 0; paint();
+  }
+  async function run(src) {
+    stop(); const id = runId; lines = []; $("serial").textContent = "";
+    Object.assign(st, { led: 0, pwm: 0, sleeping: false, running: true, q: 0, t: 0, ledChanges: 0, last: performance.now(), t0: performance.now() });
+    uiTimer = setInterval(() => { account(); paint(); }, 100); paint();
+    try {
+      const prog = compile(src, api(id));
+      if (!prog.setup && !prog.loop) throw new Error("the program needs a function called loop()");
+      if (prog.setup) await prog.setup();
+      while (prog.loop && id === runId) { await prog.loop(); await new Promise(r => setTimeout(r, 0)); }
+      if (id === runId) stop();
+    } catch (e) { if (e !== STOP) { log("Problem in the program: " + (e && e.message ? e.message : e)); if (id === runId) stop(); } }
+  }
+  function init() {
+    const sel = $("exSel"); for (const k of Object.keys(EXAMPLES)) sel.add(new Option(k, k));
+    sel.addEventListener("change", () => { stop(); $("code").value = EXAMPLES[sel.value]; });
+    $("runBtn").addEventListener("click", () => run($("code").value));
+    $("stopBtn").addEventListener("click", stop);
+    $("code").addEventListener("keydown", e => { if (e.key === "Tab" && !e.target.readOnly) { e.preventDefault(); const t = e.target, s = t.selectionStart; t.setRangeText("  ", s, t.selectionEnd, "end"); } });
+    const pb = $("pushBtn"), set = v => { st.button = v; pb.classList.toggle("down", !!v); };
+    pb.addEventListener("pointerdown", e => { e.preventDefault(); set(1); }); for (const ev of ["pointerup", "pointerleave", "pointercancel"]) pb.addEventListener(ev, () => set(0));
+    pb.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") set(1); }); pb.addEventListener("keyup", () => set(0));
+    $("pot").addEventListener("input", e => $("potTxt").textContent = e.target.value);
+    $("temp").addEventListener("input", e => $("tempTxt").textContent = e.target.value);
+    paint();
+  }
+  return { init, run, stop, st, EXAMPLES };
+})();
+const Rule = (() => {
+  const get = () => ({ every: $("rEvery").valueAsNumber, sensor: $("rSensor").value, cmp: $("rCmp").value, limit: $("rLimit").valueAsNumber, wait: $("rWait").value, print: $("rPrint").checked });
+  function sync() {
+    if ($("modeRule").checked) { Board.stop(); $("code").value = Core.ruleCode(get(), S.scen === "business"); }
+    renderers.react();
+  }
+  function shareInterval(event) {
+    if (S.scen !== "business") return;
+    const source = event.target;
+    if (event.type === "change") {
+      const ms = Math.round(source.valueAsNumber * 1000);
+      source.value = Number.isFinite(ms) ? Math.max(200, ms) / 1000 : SC().rule.every;
+    }
+    const other = source.id === "rEvery" ? $("pPeriod") : $("rEvery");
+    other.value = source.value;
+    if (source.id === "pPeriod") sync();
+  }
+  function mode() {
+    const rule = $("modeRule").checked;
+    $("ruleBox").hidden = !rule; $("exWrap").hidden = rule; $("code").readOnly = rule;
+    $("codeHint").textContent = rule ? "This is the program your rule turns into. Read it, find where your numbers went, then switch to \"Edit the code\" to change it yourself."
+      : "You can now change the program. Commands: digitalWrite(LED, HIGH or LOW), digitalRead(BUTTON), analogRead(A0 or A1) gives 0..1023, analogWrite(PWM_LED, 0..255), delay(ms) waits awake, sleep(ms) waits asleep, Serial.println(text). Use delay and sleep directly inside loop().";
+    sync();
+  }
+  function init() {
+    for (const id of ["pPeriod", "rEvery"]) {
+      $(id).addEventListener("input", shareInterval, true);
+      $(id).addEventListener("change", shareInterval, true);
+    }
+    for (const id of ["rEvery", "rSensor", "rCmp", "rLimit", "rWait", "rPrint"]) { $(id).addEventListener("input", sync); $(id).addEventListener("change", sync); }
+    $("modeRule").addEventListener("change", mode); $("modeCode").addEventListener("change", mode);
+  }
+  return { init, sync, get, mode };
+})();
+function routeSummary(trace) {
+  if (!trace.tested) return trace.reason;
+  const delay = trace.worstDelay_s === null ? "no warning during an excursion" : "longest observed delay " + trace.worstDelay_s + " s";
+  return (trace.total - trace.missed) + " of " + trace.total + " excursions detected, " + trace.missed + " missed, " + trace.falseAlarms + " false alarms, " + delay + ".";
+}
+renderers.react = function () {
+  if (S.scen !== "business") return;
+  const trace = Core.testShippingRule($("modeRule").checked ? Rule.get() : null, SC().targets.deadline_s);
+  $("routeFeedback").textContent = (trace.tested ? (trace.ok ? "Route requirements met. " : "Route requirements missed. ") : "") + routeSummary(trace);
+  $("routeTable").innerHTML = "<table><thead><tr><th>Start–end (seconds)</th><th>Temperature</th><th>Expected warning?</th><th>First warning (seconds)</th></tr></thead><tbody>" +
+    trace.events.map(event => "<tr><td>" + event.start_s + "–" + event.stop_s + "</td><td>" + event.temp_C + " °C</td><td>" + (event.warm ? "Yes" : "No") + "</td><td>" + (trace.tested ? event.alarm_s ?? "None" : "Untested") + "</td></tr>").join("") +
+    "</tbody></table>";
+};
+
+/* ================= 1 SENSE ================= */
+function shippingCapture() {
+  if (S.scen !== "business") return null;
+  const sampleRate = +$("fs").value, bits = +$("bits").value;
+  const samples = sampleRate * 2;
+  return { sampleRate, bits, samples, rawBytes: Math.ceil(samples * bits / 8) };
+}
+renderers.sense = function () {
+  const f = +$("sf").value, fs = +$("fs").value, bits = +$("bits").value;
+  const capture = shippingCapture();
+  $("captureNote").hidden = !capture;
+  if (capture) $("captureNote").textContent = "Your tracker records " + capture.samples + " motion readings in two seconds, packed into " + capture.rawBytes + " bytes. Learn and Last use your sample rate and bits per reading. The repeating wave above is a signal you can try.";
+  $("sfTxt").textContent = f + " times per second (" + f + " Hz)"; $("fsTxt").textContent = fs + " times per second"; $("bitsTxt").textContent = bits + " bits = " + 2 ** bits + " levels";
+  const ok = fs > 2 * f, fa = Core.aliasSigned(f, fs), stepmV = Core.VREF * 1000 / 2 ** bits, err = Core.adcRmsError(bits) * 1000, dp = bits > 8 ? 2 : 1;
+  $("nyq").textContent = ok ? "Yes" : "No, too rarely"; $("nyq").className = ok ? "ok" : "bad";
+  $("seen").textContent = ok ? f + " per second (correct)" : Math.abs(fa) < 1e-9 ? "a flat line (wrong)" : n2(Math.abs(fa), 1) + " per second (wrong)"; $("seen").className = ok ? "ok" : "bad";
+  $("step").textContent = stepmV.toFixed(dp) + " mV"; $("qerr").textContent = err.toFixed(dp) + " mV"; $("drate").textContent = fmtBytes(fs * bits / 8 * 86400);
+  $("math-sense").innerHTML =
+    "<p><b>Often enough?</b> The device must measure more than twice per cycle of the signal.</p><div class=\"eq\">sample rate &gt; 2 × signal rate\n" + fs + " &gt; 2 × " + f + " = " + 2 * f + "   →  " + (ok ? "yes" : "no") + "</div>" +
+    (ok ? "" : "<p><b>The false signal.</b> When it measures too rarely, the rate it believes in is:</p><div class=\"eq\">false rate = | signal rate − sample rate × (nearest whole number to signal rate ÷ sample rate) |\n           = | " + f + " − " + fs + " × " + Math.round(f / fs) + " | = " + n2(Math.abs(fa), 2) + " per second</div>") +
+    "<p><b>Fine enough?</b> The sensor range (3.3 volts here) is cut into equal steps.</p><div class=\"eq\">smallest step  = 3300 mV ÷ 2^bits = 3300 ÷ " + 2 ** bits + " = " + stepmV.toFixed(dp) + " mV\nrounding error ≈ step ÷ √12 = " + (stepmV / Math.sqrt(12)).toFixed(dp) + " mV   (measured in this simulation: " + err.toFixed(dp) + " mV)</div>" +
+    "<p><b>How much data?</b></p><div class=\"eq\">data per day = measurements per second × bits ÷ 8 × 86,400 seconds\n             = " + fs + " × " + bits + " ÷ 8 × 86,400 = " + fmtBytes(fs * bits / 8 * 86400) + "</div>";
+  const { g, w, h } = ctxOf("sigPlot"); if (!w) return;
+  const L = 40, R = 8, T = 8, B = 26, px = t => L + t * (w - L - R), py = v => h - B - v / Core.VREF * (h - T - B);
+  g.strokeStyle = "#e6eaf0"; g.fillStyle = "#5a6675"; g.font = "11px system-ui"; g.lineWidth = 1;
+  for (const v of [0, 1.1, 2.2, 3.3]) { g.beginPath(); g.moveTo(L, py(v)); g.lineTo(w - R, py(v)); g.stroke(); g.textAlign = "right"; g.fillText(v.toFixed(1) + " V", L - 5, py(v) + 4); }
+  g.textAlign = "center"; for (const t of [0, 0.25, 0.5, 0.75, 1]) g.fillText(t + " s", px(t), h - 8);
+  const curve = (fn, color, lw, dash) => { g.beginPath(); g.setLineDash(dash || []); g.strokeStyle = color; g.lineWidth = lw; for (let i = 0; i <= 800; i++) { const t = i / 800; i ? g.lineTo(px(t), py(fn(t))) : g.moveTo(px(t), py(fn(t))); } g.stroke(); g.setLineDash([]); };
+  curve(t => Core.sig(f, t), "#9aa6b4", 1.5);
+  if (!ok) curve(t => Core.sig(fa, t), "#c62828", 1.5, [6, 4]);
+  const n = Math.floor(fs) + 1; g.beginPath(); g.strokeStyle = "#0b6e99"; g.lineWidth = 2;
+  for (let i = 0; i < n; i++) { const t = i / fs, q = Core.adc(Core.sig(f, t), bits).volts, t1 = Math.min(1, (i + 1) / fs); if (i === 0) g.moveTo(px(t), py(q)); else g.lineTo(px(t), py(q)); g.lineTo(px(t1), py(q)); }
+  g.stroke(); g.fillStyle = "#f58518";
+  for (let i = 0; i < n; i++) { const t = i / fs; if (t > 1) break; g.beginPath(); g.arc(px(t), py(Core.sig(f, t)), 3, 0, 7); g.fill(); }
+};
+for (const id of ["sf", "fs", "bits"]) $(id).addEventListener("input", () => renderers.sense());
+
+/* ================= 3 LEARN ================= */
+const ML = { seed: 1, model: null, train: null, test: null, key: "" };
+const COLORS = ["#4c78a8", "#f58518", "#54a24b", "#b279a2"], LIGHT = ["#dbe6f2", "#fde6cc", "#dcefd9", "#efe1ec"], NTEST = 60;
+function mlEnsure() {
+  const capture = shippingCapture();
+  const noise = +$("noise").value, H = +$("hid").value, ntr = +$("ntr").value;
+  const key = [noise, H, ntr, ML.seed, capture?.sampleRate, capture?.bits].join("|");
+  if (ML.key !== key) {
+    ML.train = Core.makeDataset(noise, ML.seed * 2 + 1, ntr, capture); ML.test = Core.makeDataset(noise, ML.seed * 2 + 2, NTEST, capture);
+    ML.model = Core.train(Core.initMLP(H, 7 + ML.seed), ML.train, 600, 0.3, 0.9); ML.key = key;
+  }
+  const bits = +$("qbits").value, mq = Core.quantize(ML.model, bits), C = Core.confusion(mq, ML.test), n = ML.test.X.length;
+  let correct = 0; for (let k = 0; k < 4; k++) correct += C[k][k];
+  return { noise, H, ntr, bits, capture, mq, C, n, correct, accQ: correct / n, accF: Core.accuracy(ML.model, ML.test), params: Core.nParams(H), bytes: Core.sizeBytes(H, bits) };
+}
+renderers.learn = function () {
+  $("noiseTxt").textContent = (+$("noise").value).toFixed(2); $("hidTxt").textContent = $("hid").value; $("ntrTxt").textContent = $("ntr").value;
+  const r = mlEnsure(), names = SC().classes, t = SC().targets;
+  $("trainingCapture").hidden = !r.capture;
+  if (r.capture) $("trainingCapture").textContent = "From Sense: each example contains " + r.capture.samples + " readings recorded at " + r.capture.sampleRate + " Hz and " + r.capture.bits + " bits per reading. Changing either setting trains and tests the model again.";
+  $("accF").textContent = (r.accF * 100).toFixed(1) + " %"; $("accQ").textContent = (r.accQ * 100).toFixed(1) + " %";
+  $("accQ").className = r.accQ >= t.acc ? "ok" : r.accQ >= t.acc - 0.15 ? "warn" : "bad";
+  $("nPar").textContent = r.params; $("mSize").textContent = r.bytes + " bytes"; $("mSize").className = r.bytes <= t.bytes ? "ok" : "bad";
+  $("mlLegend").innerHTML = names.map((nm, k) => "<span><i style=\"background:" + COLORS[k] + "\"></i>" + esc(nm) + "</span>").join("") + "<span>Dots: new examples. Background: the model's answer in that region.</span>";
+  let cm = "<table class=\"cm\"><tr><th>It really was ↓ &nbsp; model said →</th>" + names.map(nm => "<th>" + esc(nm) + "</th>").join("") + "<th>right</th></tr>";
+  r.C.forEach((row, a) => { cm += "<tr><th>" + esc(names[a]) + "</th>" + row.map((v, p) => "<td class=\"" + (a === p ? "d" : v > 0 ? "e" : "") + "\">" + v + "</td>").join("") + "<td>" + pct(row[a] / NTEST) + "</td></tr>"; });
+  $("cm").innerHTML = cm + "</table>";
+  $("whoDecided").innerHTML = "<b>You and the designers decided:</b> which four states to label (" + esc(names.join(", ")) + "), which two features to compute from the raw signal, to collect " + r.ntr + " examples per state, to allow " + r.H + " hidden units, and to store each number in " + r.bits + " bits. <b>The computer decided:</b> the values of the " + r.params + " numbers in the model, nothing else.";
+  const ci = Core.ciHalf(r.accQ, r.n) * 100;
+  $("math-learn").innerHTML =
+    "<p><b>Features.</b> The device summarizes " + (r.capture ? r.capture.samples : Core.NWIN) + " raw measurements as two numbers: the typical size of the movement and how many times per second the signal crosses its own average.</p>" +
+    "<p><b>How many numbers?</b> With H hidden units, 2 features in and 4 states out:</p><div class=\"eq\">numbers = 2×H + H + 4×H + 4 = 7×H + 4 = 7×" + r.H + " + 4 = " + r.params + "\nsize    = numbers × bits ÷ 8 = " + r.params + " × " + r.bits + " ÷ 8 = " + r.bytes + " bytes (rounded up)</div>" +
+    "<p><b>Accuracy</b> is counted on " + r.n + " new examples the model did not learn from.</p><div class=\"eq\">accuracy = right answers ÷ all answers = " + r.correct + " ÷ " + r.n + " = " + (r.accQ * 100).toFixed(1) + " %\nmargin   ≈ ± " + ci.toFixed(1) + " points   (1.96 × √(p × (1 − p) ÷ n), a rough 95 % range)</div>" +
+    "<p>The margin matters: with only " + r.n + " test examples, two designs that differ by less than about " + ci.toFixed(0) + " points cannot be told apart reliably. Press \"Collect a fresh set of examples\" to see the numbers move.</p>" +
+    (r.bits < 32 ? "<p><b>Storing with fewer bits.</b> Each number is rounded to one of " + (2 ** r.bits - 1) + " evenly spaced values between the largest negative and largest positive value in its group.</p>" : "");
+  { const { g, w, h } = ctxOf("waves"); if (w) { const rr = Core.rng(99), pw = w / 4; g.font = "11px system-ui"; g.textAlign = "center";
+      names.forEach((nm, k) => { const x = Core.makeWindow(k, r.noise, rr, r.capture); g.beginPath(); g.strokeStyle = COLORS[k]; g.lineWidth = 1.2;
+        for (let i = 0; i < x.length; i++) { const X = k * pw + 6 + i / (x.length - 1) * (pw - 12), Y = (h - 16) / 2 - Core.clamp(x[i], -3, 3) / 3 * (h - 22) / 2; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }
+        g.stroke(); g.fillStyle = "#5a6675"; g.fillText(nm, k * pw + pw / 2, h - 4); }); } }
+  const { g, w, h } = ctxOf("mlPlot"); if (!w) return;
+  const L = 44, R = 8, T = 8, B = 34, X1 = 1.3, Y1 = 1.3, px = x => L + x / X1 * (w - L - R), py = y => h - B - y / Y1 * (h - T - B), N = 64;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { g.fillStyle = LIGHT[Core.predict(r.mq, [(i + 0.5) / N * X1, (j + 0.5) / N * Y1])]; g.fillRect(px(i / N * X1), py((j + 1) / N * Y1), (w - L - R) / N + 1, (h - T - B) / N + 1); }
+  for (let i = 0; i < ML.test.X.length; i++) { const f = ML.test.X[i]; g.beginPath(); g.fillStyle = COLORS[ML.test.y[i]]; g.arc(px(Math.min(f[0], X1)), py(Math.min(f[1], Y1)), 3.2, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 0.6; g.stroke(); }
+  g.fillStyle = "#5a6675"; g.font = "12px system-ui"; g.textAlign = "center"; g.fillText("how strong the movement is  →", L + (w - L - R) / 2, h - 10);
+  g.save(); g.translate(14, T + (h - T - B) / 2); g.rotate(-Math.PI / 2); g.fillText("how often it changes direction  →", 0, 0); g.restore();
+  g.strokeStyle = "#9aa6b4"; g.lineWidth = 1; g.strokeRect(L, T, w - L - R, h - T - B);
+};
+for (const id of ["noise", "hid", "ntr"]) { $(id).addEventListener("input", () => { $(id + "Txt").textContent = id === "noise" ? (+$(id).value).toFixed(2) : $(id).value; }); $(id).addEventListener("change", () => renderers.learn()); }
+$("qbits").addEventListener("change", () => renderers.learn());
+$("newData").addEventListener("click", () => { ML.seed++; renderers.learn(); });
+
+/* ================= 4 LAST ================= */
+function powerParams() {
+  const num = id => Math.max(0, +$(id).value || 0);
+  const p = { cap_mAh: +$("batSel").value, period_s: Math.max(0.1, num("pPeriod")), tAct_ms: num("pTact"), iAct_mA: num("pIact"), iSleep_uA: num("pIsleep"), iTx_mA: +$("radioSel").value, tTx_ms: num("pTtx"), mode: $("thinkSel").value, alertsPerDay: num("pAlerts") };
+  const capture = shippingCapture();
+  if (capture) {
+    p.capture = capture;
+    p.rawBytes = capture.rawBytes;
+    p.readoutMs = capture.rawBytes * 0.5;
+    p.tAct_ms += p.readoutMs;
+    p.setupMs = p.tTx_ms;
+    p.messageBytes = p.mode === "edge" ? 2 : p.rawBytes;
+    p.tTx_ms = p.setupMs + p.messageBytes; // teaching link transfers one payload byte per millisecond
+    p.waitAwake = $("rWait").value === "delay";
+  }
+  return p;
+}
+function powerNow() { return Core.powerBudget(powerParams()); }
+renderers.last = function () {
+  const p = powerParams(), r = Core.powerBudget(p), edge = p.mode === "edge";
+  $("awakeLabel").textContent = p.capture ? "Fixed processor work, per wake-up (ms)" : "Awake and measuring, per wake-up (ms)";
+  $("radioTimeLabel").textContent = p.capture ? "Wi-Fi connection setup, per message (ms)" : "Radio on, per message (ms)";
+  $("pAlertsLbl").textContent = p.capture ? "Expected alerts sent per day (assumption)" : "Alerts per day";
+  $("pAlerts").disabled = !edge; $("pAlertsLbl").style.opacity = edge ? 1 : 0.45;
+  $("pAvg").textContent = fmtCurrent(r.iavg_mA); $("pLife").textContent = fmtLife(r.hours); $("pLife").className = r.hours / 24 >= SC().targets.lifeDays ? "ok" : "bad";
+  $("pDuty").textContent = (r.sleepFrac * 100).toFixed(r.sleepFrac > 0.99 ? 2 : 1) + " %"; $("pData").textContent = fmtBytes(r.bytesPerDay);
+  for (const [k, id, s] of [["act", "bAct", "sAct"], ["tx", "bTx", "sTx"], ["sleep", "bSleep", "sSleep"]]) { $(id).style.width = (r.share[k] * 100) + "%"; $(s).textContent = pct(r.share[k]); }
+  $("privacyNote").innerHTML = edge
+    ? "<b>On the device.</b> It runs the model from step 3 itself (about 5 ms more awake time per wake-up) and sends a 2-byte alert about " + n2(r.sendsPerDay, 0) + " times a day. Raw data stays on the device."
+    : "<b>In the cloud.</b> Every wake-up it sends its raw 2-second recording (" + (p.rawBytes ?? 200) + " bytes), " + n2(r.wakesPerDay, 0) + " times a day. Someone else's computer holds the raw data" + (SC().targets.privacy ? ", which in your field is personal information." : ".");
+  $("shippingPowerNote").hidden = !p.capture;
+  if (p.capture) {
+    $("shippingPowerNote").textContent = "The motion sensor buffers the last two seconds. Reading its " + p.rawBytes + " packed bytes uses " + n2(p.readoutMs) + " ms of processor time. Sending " + p.messageBytes + " bytes takes " + n2(p.tTx_ms) + " ms, including Wi-Fi setup. Between checks the processor " + (p.waitAwake ? "stays awake." : "sleeps.") + (r.fitsCycle ? "" : " This schedule cannot fit its busiest wake into the interval. Increase the interval to at least " + n2(r.requiredCycleMs / 1000, 4) + " seconds.");
+    if (!r.fitsCycle) {
+      $("pLife").textContent = "Schedule too short";
+      $("pLife").className = "bad";
+    }
+  }
+  const captureMath = p.capture ? "<p>The shipping estimate allows 0.5 ms of processor time per packed sensor byte, plus the fixed work shown above. The teaching link transfers one payload byte per millisecond after connecting. Sensor current between readouts and protocol headers are omitted.</p><div class=\"eq\">packed recording = round up(" + p.capture.samples + " readings × " + p.capture.bits + " bits ÷ 8) = " + p.rawBytes + " bytes\nradio on per message = " + p.setupMs + " ms setup + " + p.messageBytes + " bytes × 1 ms/byte = " + n2(p.tTx_ms) + " ms\nawake waiting between checks = " + n2(r.waitMs) + " ms per cycle</div>" : "";
+  if (p.capture && !r.fitsCycle) {
+    for (const id of ["pAvg", "pDuty", "pData", "sAct", "sTx", "sSleep"]) $(id).textContent = "—";
+    for (const id of ["bAct", "bTx", "bSleep"]) $(id).style.width = "0%";
+    $("privacyNote").textContent = "This tracker cannot finish its work before the next check.";
+    $("math-last").innerHTML = captureMath + "<p>On a wake that sends a message, the processor and radio together need " + n2(r.requiredCycleMs) + " ms. The interval allows " + n2(r.T) + " ms.</p>";
+    return;
+  }
+  const sendsTxt = edge ? "radio time per wake-up, averaged = " + n2(p.tTx_ms, 1) + " ms × " + n2(r.sendsPerDay, 0) + " alerts ÷ " + n2(r.wakesPerDay, 0) + " wake-ups = " + n2(r.tt, 3) + " ms\n" : "";
+  $("math-last").innerHTML =
+    captureMath + "<p>Take one cycle of " + n2(r.T / 1000, 2) + " seconds (" + n2(r.T, 0) + " ms) and add up current × time for each part.</p><div class=\"eq\">" + sendsTxt +
+    "awake  : " + n2(p.iAct_mA, 3) + " mA × " + n2(r.ta, 2) + " ms = " + n2(r.qa, 2) + "\nradio  : " + n2(p.iTx_mA, 1) + " mA × " + n2(r.tt, 3) + " ms = " + n2(r.qt, 2) + "\nasleep : " + n2(p.iSleep_uA / 1000, 4) + " mA × " + n2(r.ts, 1) + " ms = " + n2(r.qs, 2) +
+    "\n\naverage current = (" + n2(r.qa, 2) + " + " + n2(r.qt, 2) + " + " + n2(r.qs, 2) + ") ÷ " + n2(r.T, 0) + " ms = " + n2(r.iavg_mA, 5) + " mA\nbattery life    = " + p.cap_mAh + " mAh ÷ " + n2(r.iavg_mA, 5) + " mA = " + n2(r.hours, 0) + " hours = " + fmtLife(r.hours) + "</div>" +
+    "<p>Notice the units: a milliamp is a thousand microamps, so " + n2(p.iSleep_uA, 1) + " µA is written as " + n2(p.iSleep_uA / 1000, 4) + " mA.</p>";
+};
+for (const id of ["batSel", "pPeriod", "pTact", "pIact", "pIsleep", "radioSel", "pTtx", "thinkSel", "pAlerts"]) { $(id).addEventListener("input", () => renderers.last()); $(id).addEventListener("change", () => renderers.last()); }
+
+/* ================= 5 DESIGN BRIEF ================= */
+function designNow() {
+  const m = mlEnsure(), p = powerParams(), r = Core.powerBudget(p);
+  const rule = $("modeRule").checked ? Rule.get() : null;
+  const trace = S.scen === "business" ? Core.testShippingRule(rule, SC().targets.deadline_s) : null;
+  return { lifeDays: r.hours / 24, acc: m.accQ, bytes: m.bytes, mode: p.mode, bytesPerDay: r.bytesPerDay, iavg: r.iavg_mA, ml: m, p, r, rule, trace };
+}
+function gotText(row, d) {
+  if (row.kind === "hardware") return d.p.cap_mAh + " mAh, " + (d.p.iTx_mA === 150 ? "Wi-Fi" : "different radio");
+  if (row.kind === "schedule") return "Busiest wake needs " + n2(d.r.requiredCycleMs, 1) + " of " + n2(d.r.T, 1) + " ms available";
+  if (row.kind === "route") return routeSummary(d.trace);
+  if (row.kind === "life" && d.trace && !d.r.fitsCycle) return "No feasible wake schedule";
+  if (row.kind === "life" && d.trace && !Number.isFinite(d.lifeDays)) return "No finite estimate";
+  return row.kind === "life" ? (d.lifeDays >= 2 ? Math.floor(d.lifeDays) + " days" + (d.lifeDays >= 730 ? " (" + (d.lifeDays / 365).toFixed(1) + " years)" : "") : fmtLife(d.lifeDays * 24)) : row.kind === "acc" ? (d.acc * 100).toFixed(1) + " %" : row.kind === "bytes" ? d.bytes + " bytes" : d.mode === "edge" ? "stays on the device" : "sent to the cloud";
+}
+let savedShippingDesign = null;
+let reviewedShippingDesign = "";
+
+function shippingCandidate(d) {
+  const {trace, rule, ml, p} = d;
+  const capture = ml.capture;
+  const checks = Core.checkDesign(SCEN.business.targets, d);
+  const results = {
+    "Mission requirements met": checks.filter(check => check.ok).length + " of " + checks.length,
+    "Estimated battery life": d.r.fitsCycle ? (Number.isFinite(d.lifeDays) ? d.lifeDays.toLocaleString("en", {maximumFractionDigits: d.lifeDays < 100 ? 1 : 0}) + " days" : "No finite estimate") : "Infeasible wake schedule",
+    "Missed warm events": trace.tested ? trace.missed + " of " + trace.total : "Untested",
+    "Longest alert delay among detected events": !trace.tested ? "Untested" : trace.worstDelay_s === null ? "No warm event detected" : trace.worstDelay_s + " s",
+    "False alarms": trace.tested ? String(trace.falseAlarms) : "Untested",
+    "Temperature rule on Route A": trace.tested ? (trace.ok ? "Passed" : "Failed") : trace.reason,
+    "Wake schedule": d.r.fitsCycle ? "Fits the interval" : "Exceeds the interval. The rule results assume every scheduled check runs.",
+    "Motion classification accuracy": (d.acc * 100).toFixed(1) + " %",
+    "Stored model size": d.bytes + " bytes",
+    "Data sent per day": d.r.fitsCycle ? fmtBytes(d.bytesPerDay) : "Infeasible wake schedule"
+  };
+  const settings = {
+    "Motion capture": capture.sampleRate + " Hz, " + capture.bits + " bits per sample",
+    "Raw recording": capture.samples + " samples, " + capture.rawBytes + " bytes",
+    "Warning rule": rule ? (rule.sensor === "temp" ? "Temperature" : "Knob") + " " + rule.cmp + " " + rule.limit + (rule.sensor === "temp" ? " °C" : " %") : "Custom board code",
+    "Wake interval": p.period_s + " s",
+    "Between checks": rule ? (rule.wait === "sleep" ? "Sleep" : "Stay awake") : "Custom board code",
+    "Print readings on the board": rule ? (rule.print ? "Yes" : "No") : "Custom board code",
+    "Training data": ml.ntr + " examples per state, noise " + ml.noise + ", sample set " + ML.seed,
+    "Stored model": ml.H + " hidden units, " + ml.bits + " bits per number",
+    "Processing": p.mode === "edge" ? "On device, " + p.alertsPerDay + " alerts per day" : "In the cloud",
+    "Battery": p.cap_mAh + " mAh",
+    "Power settings": (p.tAct_ms - p.readoutMs) + " ms fixed work, " + p.iAct_mA + " mA awake, " + p.iSleep_uA + " µA asleep",
+    "Radio": p.iTx_mA + " mA, " + p.setupMs + " ms setup, " + Number(p.tTx_ms.toFixed(2)) + " ms per message"
+  };
+  return {design: d, results, settings, customCode: rule ? "" : $("code").value};
+}
+
+function comparisonTable(current, saved) {
+  const rows = Object.entries(current).map(([label, value]) =>
+    "<tr><th scope=\"row\">" + esc(label) + "</th><td>" + (saved ? esc(saved[label]) : "—") + "</td><td>" + esc(value) + "</td></tr>");
+  return "<table><thead><tr><th scope=\"col\">Measure or setting</th><th scope=\"col\">Saved design</th><th scope=\"col\">Current design</th></tr></thead><tbody>" + rows.join("") + "</tbody></table>";
+}
+
+function shippingTraceLabel(trace) {
+  return "Temperature trace for both designs: " + trace.name + " · " + trace.total + " warm events · alert deadline " + trace.deadline_s + " s. Delay runs from the start of an excursion to the first warning flag.";
+}
+
+function renderShippingComparison(current) {
+  const saved = savedShippingDesign;
+  const choice = $("shippingChoice");
+  const signature = JSON.stringify([current.settings, current.results, current.customCode]);
+  if (choice.value && reviewedShippingDesign && reviewedShippingDesign !== signature) {
+    choice.value = "";
+    $("savedShippingStatus").textContent = "The current design changed. Review the comparison and choose again.";
+  }
+  reviewedShippingDesign = signature;
+  choice.querySelector('option[value="saved"]').disabled = !saved;
+  $("saveShippingDesign").textContent = saved ? "Replace saved design" : "Save this design";
+  $("shippingTraceLabel").textContent = shippingTraceLabel(current.design.trace);
+  $("shippingOutcomeTable").innerHTML = comparisonTable(current.results, saved && saved.results);
+  $("shippingSettingsTable").innerHTML = comparisonTable(current.settings, saved && saved.settings);
+}
+
+$("saveShippingDesign").addEventListener("click", () => {
+  savedShippingDesign = shippingCandidate(designNow());
+  $("shippingChoice").value = "";
+  $("savedShippingStatus").textContent = "Design saved. Change a setting to compare another candidate.";
+  renderShippingComparison(savedShippingDesign);
+});
+
+renderers.brief = function () {
+  const d = designNow(), rows = Core.checkDesign(SC().targets, d), q = quizScore(), nOk = rows.filter(r => r.ok).length;
+  const shipping = S.scen === "business";
+  $("shippingBrief").hidden = !shipping;
+  $("briefIntro").hidden = shipping;
+  $("generalBriefReflection").hidden = shipping;
+  if (shipping) renderShippingComparison(shippingCandidate(d));
+  $("briefTable").innerHTML = "<table><tr><th>What " + esc(SC().label.toLowerCase()) + " needs</th><th>Your design now</th><th>Met?</th></tr>" +
+    rows.map(r => "<tr><td>" + esc(r.need) + "</td><td>" + esc(gotText(r, d)) + "</td><td class=\"" + (r.ok ? "ok" : "bad") + "\"><b>" + (r.ok ? "Yes" : "Not yet") + "</b></td></tr>").join("") +
+    "<tr><td>Data leaving the device per day</td><td>" + (shipping && !d.r.fitsCycle ? "Infeasible wake schedule" : fmtBytes(d.bytesPerDay)) + "</td><td>for information</td></tr>" +
+    "<tr><td>Check-yourself questions</td><td>" + q.ok + " right of " + q.done + " answered (" + q.total + " in total)</td><td>for information</td></tr></table>";
+  $("briefVerdict").textContent = shipping ? "Current design meets " + nOk + " of " + rows.length + " requirements." :
+    nOk === rows.length ? "All requirements are met. Now explain your choices below." : nOk + " of " + rows.length + " requirements met. Go back to steps 3 and 4 and adjust.";
+};
+function briefText() {
+  const live = designNow(), sc = SC(), shipping = S.scen === "business";
+  const current = shipping ? shippingCandidate(live) : null;
+  const choice = shipping ? $("shippingChoice").value : "";
+  const d = choice === "saved" && savedShippingDesign ? savedShippingDesign.design : live;
+  const rows = Core.checkDesign(sc.targets, d), q = quizScore(), preds = LABS.map(l => S.pred[l] ? (S.pred[l].choice < 0 ? "skipped" : S.pred[l].choice === S.pred[l].correct ? "right" : "wrong") : "not done");
+  const comparison = [];
+  if (shipping) {
+    const candidates = [["Saved design", savedShippingDesign], ["Current design", current]];
+    const recommendation = {saved: "Saved design", current: "Current design", neither: "Neither design"};
+    comparison.push("Recommendation: " + (recommendation[choice] || "Undecided"), "Reason and customer risk",
+      $("shippingRationale").value.trim() || "(not written yet)", "", shippingTraceLabel(live.trace));
+    for (const [name, candidate] of candidates) {
+      comparison.push("", name);
+      if (candidate) {
+        for (const [label, value] of Object.entries({...candidate.results, ...candidate.settings})) {
+          comparison.push("- " + label + ": " + value);
+        }
+        if (candidate.customCode) comparison.push("Custom board code", candidate.customCode);
+      } else comparison.push("(no design saved)");
+    }
+    comparison.push("", "Detailed checks for the " + (choice === "saved" ? "saved" : "current") + " design");
+  }
+  return ["EDGE PLAYGROUND - DESIGN BRIEF", "Field: " + sc.label, "", "Mission", sc.story, "", ...comparison, "Requirements",
+    ...rows.map(r => "- " + r.need + ": " + gotText(r, d) + " -> " + (r.ok ? "MET" : "NOT MET")), "",
+    ...(shipping ? [] : ["Design choices", "- Sensor noise: " + d.ml.noise.toFixed(2) + "; examples per state: " + d.ml.ntr + "; hidden units: " + d.ml.H + "; bits per number: " + d.ml.bits]),
+    "- Model: " + d.ml.params + " numbers, " + d.bytes + " bytes; accuracy as stored " + (d.acc * 100).toFixed(1) + " % on " + d.ml.n + " new examples (about +/- " + (Core.ciHalf(d.acc, d.ml.n) * 100).toFixed(1) + " points)",
+    ...(shipping ? [] : [
+    "- Battery " + d.p.cap_mAh + " mAh; wake every " + d.p.period_s + " s; awake " + d.p.tAct_ms + " ms; radio " + d.p.iTx_mA + " mA for " + d.p.tTx_ms + " ms; thinking done " + (d.mode === "edge" ? "on the device, " + d.p.alertsPerDay + " alerts per day" : "in the cloud"),
+    "- Average current " + fmtCurrent(d.iavg) + "; battery life " + fmtLife(d.lifeDays * 24) + "; data leaving the device " + fmtBytes(d.bytesPerDay) + " per day"]), "",
+    "Confusion table (rows: what it really was; columns: what the model said)", "  " + sc.classes.join(" | "), ...d.ml.C.map((row, a) => "  " + sc.classes[a] + ": " + row.join(" | ")), "",
+    "Predictions (sense, react, learn, last): " + preds.join(", "), "Check-yourself: " + q.ok + " right of " + q.done + " answered, " + q.total + " in total", "",
+    ...(shipping ? [] : ["My main trade-off", $("bTrade").value || "(not written yet)", "", "Who is affected if it is wrong", $("bRisk").value || "(not written yet)", ""]),
+    "Note: all numbers come from a teaching simulation with round, illustrative values."].join("\n");
+}
+$("dlBrief").addEventListener("click", () => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([briefText()], { type: "text/plain" })); a.download = "design_brief.txt"; document.body.appendChild(a); a.click(); a.remove();
+});
+
+/* ================= glossary ================= */
+renderers.ref = function () {
+  $("glossary").innerHTML = "<table>" + Object.values(GLOSS).map(g => "<tr><th style=\"width:26%\">" + esc(g[0]) + "</th><td>" + esc(g[1]) + "</td></tr>").join("") + "</table>";
+};
+
+/* ================= start ================= */
+Board.init(); Rule.init();
+{ const sel = $("scenSel"); for (const k of Object.keys(SCEN)) sel.add(new Option(SCEN[k].label, k)); sel.addEventListener("change", () => applyScenario(sel.value)); }
+document.querySelectorAll(".term").forEach(el => { const g = GLOSS[el.dataset.t]; if (g) el.title = g[1]; });
+applyScenario("health"); renderers.ref();
+if (TABS.includes(location.hash.slice(1))) showTab(location.hash.slice(1));
+
+/* self-test: open the page with #selftest to check the simulation maths */
+if (location.hash === "#selftest") (async () => {
+  const out = {};
+  out.alias_9_10 = Math.abs(Core.aliasSigned(9, 10));
+  out.adc_err_mV_8bit = +(Core.adcRmsError(8) * 1000).toFixed(3); out.ideal_err_mV_8bit = +(3300 / 256 / Math.sqrt(12)).toFixed(3);
+  const p = Core.powerBudget({ cap_mAh: 225, period_s: 60, tAct_ms: 50, iAct_mA: 5, iSleep_uA: 5, iTx_mA: 10, tTx_ms: 5 });
+  out.power_uA = +(p.iavg_mA * 1000).toFixed(3); out.power_hours = +p.hours.toFixed(1);
+  const m = Core.train(Core.initMLP(6, 8), Core.makeDataset(0.15, 3, 60), 600, 0.3, 0.9), te = Core.makeDataset(0.15, 4, 60);
+  out.acc32 = +Core.accuracy(m, te).toFixed(3); out.acc8 = +Core.accuracy(Core.quantize(m, 8), te).toFixed(3);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  Board.run(Core.ruleCode({ every: 0.2, sensor: "temp", cmp: ">", limit: 20, wait: "sleep", print: true })); await wait(700);
+  out.rule_led_on = Board.st.led; out.rule_avg_mA = +(Board.st.q / Board.st.t).toFixed(2); Board.stop();
+  $("selftest").textContent = "SELFTEST " + JSON.stringify(out); $("selftest").hidden = false;
+})();
+</script>
+</body>
+</html>
